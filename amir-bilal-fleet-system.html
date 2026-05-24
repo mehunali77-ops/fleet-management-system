@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIR & BILAL CO. — Fleet Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg0:#030b18;--bg1:#050f1f;--bg2:#081428;--bg3:#0c1c36;--bg4:#102240;--bg5:#162a4e;
+  --acc:#1a7fff;--acc2:#00c6ff;--acc3:#0056cc;
+  --red:#ff3553;--amber:#ffaa00;--green:#00d48a;--purple:#a855f7;
+  --t1:#dce8ff;--t2:#7a9bc8;--t3:#3d5a80;--t4:#1e3356;
+  --bd:rgba(26,127,255,0.14);--bd2:rgba(255,255,255,0.06);
+  --r:10px;--r2:14px;
+  --sidebar:260px;
+  --ff:'Barlow',sans-serif;--ffh:'Barlow Condensed',sans-serif;--ffm:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:var(--ff);background:var(--bg0);color:var(--t1);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--t4);border-radius:4px}
+button,input,select,textarea{font-family:var(--ff);font-size:.9rem}
+button{cursor:pointer;border:none;background:none}
+input,select,textarea{outline:none;border:1px solid var(--bd);background:var(--bg2);color:var(--t1);border-radius:var(--r);padding:.55rem .75rem;width:100%;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select option{background:var(--bg2)}
+a{color:var(--acc2);text-decoration:none}
+img{max-width:100%}
+
+/* ========= LAYOUT ========= */
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* ========= SIDEBAR ========= */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);height:100vh;
+  background:var(--bg1);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .3s;position:relative;z-index:100;
+}
+#sidebar.collapsed{width:60px;min-width:60px}
+.sb-logo{
+  padding:1.2rem 1rem;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:.7rem;min-height:64px;
+}
+.sb-logo-icon{
+  width:36px;height:36px;min-width:36px;border-radius:8px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ffh);font-weight:800;font-size:1.1rem;color:#fff;
+}
+.sb-logo-text{overflow:hidden;white-space:nowrap}
+.sb-logo-text .co{font-family:var(--ffh);font-size:1.1rem;font-weight:800;color:var(--t1);letter-spacing:.5px}
+.sb-logo-text .sub{font-size:.7rem;color:var(--t3);letter-spacing:1px;text-transform:uppercase}
+.sb-nav{flex:1;overflow-y:auto;padding:.5rem 0}
+.sb-section{padding:.3rem .8rem .1rem;font-size:.65rem;font-weight:700;color:var(--t4);letter-spacing:1.5px;text-transform:uppercase;margin-top:.5rem;overflow:hidden;white-space:nowrap}
+.sb-item{
+  display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;
+  cursor:pointer;border-radius:0;color:var(--t2);
+  transition:all .15s;position:relative;overflow:hidden;white-space:nowrap;
+  border-left:3px solid transparent;
+}
+.sb-item:hover{background:var(--bg3);color:var(--t1)}
+.sb-item.active{background:rgba(26,127,255,0.12);color:var(--acc2);border-left-color:var(--acc)}
+.sb-item .ico{font-size:1.15rem;min-width:20px;text-align:center}
+.sb-item .lbl{font-size:.85rem;font-weight:500}
+.sb-item .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:.6rem;padding:.1rem .4rem;font-weight:700}
+.sb-footer{padding:1rem;border-top:1px solid var(--bd)}
+.sb-user{display:flex;align-items:center;gap:.6rem;overflow:hidden}
+.sb-user-av{width:32px;height:32px;min-width:32px;border-radius:50%;background:var(--acc3);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.sb-user-info{overflow:hidden}
+.sb-user-info .name{font-size:.8rem;font-weight:600;color:var(--t1);white-space:nowrap}
+.sb-user-info .role{font-size:.65rem;color:var(--t3)}
+#sidebar-toggle{position:absolute;top:50%;right:-12px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--bg3);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);font-size:.65rem;transition:all .2s;z-index:10}
+#sidebar-toggle:hover{background:var(--acc);color:#fff}
+
+/* ========= MAIN ========= */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ========= TOPBAR ========= */
+#topbar{
+  height:64px;min-height:64px;background:var(--bg1);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:1rem;padding:0 1.5rem;
+}
+.topbar-title{font-family:var(--ffh);font-size:1.4rem;font-weight:700;color:var(--t1);flex:1}
+.topbar-search{position:relative;max-width:280px;width:100%}
+.topbar-search input{padding:.45rem .75rem .45rem 2.2rem;border-radius:99px;font-size:.82rem;background:var(--bg2)}
+.topbar-search .si{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--t3);font-size:.9rem;pointer-events:none}
+.topbar-actions{display:flex;align-items:center;gap:.5rem}
+.icon-btn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--t2);background:var(--bg3);border:1px solid var(--bd);font-size:1rem;transition:all .15s}
+.icon-btn:hover{background:var(--bg4);color:var(--t1)}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg1)}
+
+/* ========= PAGE ========= */
+#page{flex:1;overflow-y:auto;padding:1.5rem}
+
+/* ========= LOGIN ========= */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg0);z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+}
+.login-box{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:2.5rem 2rem;width:100%;max-width:400px;
+}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo .icon{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:inline-flex;align-items:center;justify-content:center;font-family:var(--ffh);font-weight:800;font-size:1.6rem;color:#fff;margin-bottom:.8rem}
+.login-logo h1{font-family:var(--ffh);font-size:1.5rem;font-weight:800;color:var(--t1)}
+.login-logo p{font-size:.75rem;color:var(--t3);margin-top:.2rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.75rem;font-weight:600;color:var(--t2);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.5px}
+.login-opts{display:flex;justify-content:space-between;align-items:center;margin:.5rem 0 1.2rem;font-size:.78rem}
+.chk-label{display:flex;align-items:center;gap:.4rem;color:var(--t2);cursor:pointer}
+.chk-label input{width:auto}
+.link{color:var(--acc2);cursor:pointer}
+.login-error{background:rgba(255,53,83,0.12);border:1px solid rgba(255,53,83,0.3);color:var(--red);border-radius:8px;padding:.6rem .8rem;font-size:.8rem;margin-bottom:.8rem;display:none}
+
+/* ========= BTN ========= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.55rem 1.1rem;border-radius:var(--r);font-size:.85rem;font-weight:600;transition:all .15s;cursor:pointer;border:1px solid transparent}
+.btn-primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn-primary:hover{background:#1570e8}
+.btn-outline{background:transparent;color:var(--t2);border-color:var(--bd)}
+.btn-outline:hover{background:var(--bg3);color:var(--t1)}
+.btn-danger{background:rgba(255,53,83,0.15);color:var(--red);border-color:rgba(255,53,83,0.3)}
+.btn-danger:hover{background:rgba(255,53,83,0.25)}
+.btn-success{background:rgba(0,212,138,0.15);color:var(--green);border-color:rgba(0,212,138,0.3)}
+.btn-warning{background:rgba(255,170,0,0.15);color:var(--amber);border-color:rgba(255,170,0,0.3)}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem}
+.btn-lg{padding:.7rem 1.5rem;font-size:.95rem}
+.btn-full{width:100%}
+
+/* ========= CARDS ========= */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:var(--ffh);font-size:1.05rem;font-weight:700;color:var(--t1)}
+.card-body{padding:1.25rem}
+
+/* ========= STAT CARDS ========= */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:1.1rem 1.25rem;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;
+}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.blue::before{background:var(--acc)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-card.teal::before{background:var(--acc2)}
+.stat-label{font-size:.7rem;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem}
+.stat-value{font-family:var(--ffh);font-size:2rem;font-weight:800;color:var(--t1);line-height:1}
+.stat-sub{font-size:.72rem;color:var(--t3);margin-top:.3rem}
+.stat-icon{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:2.2rem;opacity:.08}
+
+/* ========= SECTION HEADERS ========= */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-family:var(--ffh);font-size:1.2rem;font-weight:700;color:var(--t1)}
+.section-title span{color:var(--acc2)}
+
+/* ========= BADGES ========= */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:99px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-active{background:rgba(0,212,138,0.15);color:var(--green);border:1px solid rgba(0,212,138,0.25)}
+.badge-transit{background:rgba(26,127,255,0.15);color:var(--acc2);border:1px solid rgba(26,127,255,0.25)}
+.badge-maint{background:rgba(255,170,0,0.15);color:var(--amber);border:1px solid rgba(255,170,0,0.25)}
+.badge-idle{background:rgba(61,90,128,0.3);color:var(--t2);border:1px solid var(--bd)}
+.badge-delivered{background:rgba(168,85,247,0.15);color:var(--purple);border:1px solid rgba(168,85,247,0.25)}
+.badge-delayed{background:rgba(255,53,83,0.15);color:var(--red);border:1px solid rgba(255,53,83,0.25)}
+.badge-cancelled{background:rgba(100,100,100,0.2);color:#888;border:1px solid rgba(100,100,100,0.2)}
+
+/* ========= TABLE ========= */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;padding:.6rem .85rem;color:var(--t3);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:.65rem .85rem;border-bottom:1px solid var(--bd2);color:var(--t2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+
+/* ========= VEHICLE GRID ========= */
+.vehicle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.veh-card{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);
+  overflow:hidden;cursor:pointer;transition:all .2s;
+}
+.veh-card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 8px 32px rgba(26,127,255,0.15)}
+.veh-img{height:140px;background:var(--bg3);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.veh-img svg{width:180px;height:90px}
+.veh-status-dot{position:absolute;top:.6rem;right:.6rem}
+.veh-info{padding:.9rem 1rem}
+.veh-reg{font-family:var(--ffm);font-size:.95rem;font-weight:600;color:var(--t1);margin-bottom:.3rem}
+.veh-model{font-size:.78rem;color:var(--t3);margin-bottom:.6rem}
+.veh-row{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:var(--t2)}
+
+/* ========= MODAL ========= */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px)}
+.modal{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease}
+.modal-sm{max-width:480px}
+.modal-md{max-width:680px}
+.modal-lg{max-width:900px}
+.modal-header{padding:1.1rem 1.5rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:2}
+.modal-title{font-family:var(--ffh);font-size:1.2rem;font-weight:700;color:var(--t1)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--bd);display:flex;gap:.75rem;justify-content:flex-end}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========= FORM GRID ========= */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem}
+.form-full{grid-column:1/-1}
+
+/* ========= TABS ========= */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--bd);margin-bottom:1.25rem;overflow-x:auto}
+.tab{padding:.55rem 1rem;font-size:.82rem;font-weight:600;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--t2)}
+.tab.active{color:var(--acc2);border-bottom-color:var(--acc)}
+
+/* ========= ALERT BANNER ========= */
+.alert{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 1rem;border-radius:var(--r);margin-bottom:.75rem;font-size:.82rem}
+.alert-warning{background:rgba(255,170,0,0.1);border:1px solid rgba(255,170,0,0.25);color:var(--amber)}
+.alert-danger{background:rgba(255,53,83,0.1);border:1px solid rgba(255,53,83,0.25);color:var(--red)}
+.alert-info{background:rgba(26,127,255,0.1);border:1px solid rgba(26,127,255,0.25);color:var(--acc2)}
+.alert-success{background:rgba(0,212,138,0.1);border:1px solid rgba(0,212,138,0.25);color:var(--green)}
+
+/* ========= TRUCK SVG ========= */
+.truck-diagram{position:relative;width:100%;max-width:700px;margin:0 auto}
+.truck-svg-wrap{width:100%;height:260px;background:var(--bg3);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;border:1px solid var(--bd)}
+.truck-part{cursor:pointer;transition:opacity .15s}
+.truck-part:hover{opacity:.75}
+.part-label{
+  position:absolute;background:var(--bg4);border:1px solid var(--bd);
+  border-radius:8px;padding:.3rem .6rem;font-size:.72rem;color:var(--t2);
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.part-label:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.part-label.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* ========= TIMELINE ========= */
+.timeline{position:relative;padding-left:1.5rem}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--bd)}
+.tl-item{position:relative;margin-bottom:1.2rem;padding-left:1rem}
+.tl-item::before{content:'';position:absolute;left:-1.55rem;top:.35rem;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg2);z-index:1}
+.tl-item.green::before{background:var(--green)}
+.tl-item.amber::before{background:var(--amber)}
+.tl-item.red::before{background:var(--red)}
+.tl-date{font-size:.68rem;color:var(--t3);margin-bottom:.2rem;font-family:var(--ffm)}
+.tl-title{font-size:.85rem;font-weight:600;color:var(--t1);margin-bottom:.2rem}
+.tl-desc{font-size:.78rem;color:var(--t3)}
+
+/* ========= SEARCH/FILTER BAR ========= */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.65rem;margin-bottom:1.25rem;align-items:center}
+.filter-bar input,.filter-bar select{max-width:180px;font-size:.8rem}
+.filter-bar .sep{flex:1}
+
+/* ========= CHART ========= */
+.chart-wrap{position:relative;height:220px}
+
+/* ========= EMPTY STATE ========= */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--t3)}
+.empty-state .ei{font-size:3rem;margin-bottom:1rem;opacity:.3}
+.empty-state p{font-size:.9rem}
+
+/* ========= GRID LAYOUTS ========= */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+
+/* ========= METER ========= */
+.meter{height:6px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.meter-fill{height:100%;border-radius:99px;transition:width .5s}
+.meter-fill.green{background:var(--green)}
+.meter-fill.amber{background:var(--amber)}
+.meter-fill.red{background:var(--red)}
+.meter-fill.blue{background:var(--acc)}
+
+/* ========= MISC ========= */
+.page-section{margin-bottom:2rem}
+.gap-sm{gap:.5rem}
+.flex{display:flex}.flex-center{align-items:center}.jc-between{justify-content:space-between}.gap-1{gap:1rem}
+.text-muted{color:var(--t3)}.text-small{font-size:.75rem}.mono{font-family:var(--ffm)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:.3rem}
+.dot-green{background:var(--green)}.dot-amber{background:var(--amber)}.dot-red{background:var(--red)}.dot-blue{background:var(--acc)}.dot-gray{background:var(--t3)}
+.divider{border:none;border-top:1px solid var(--bd);margin:1rem 0}
+.action-group{display:flex;gap:.4rem;flex-wrap:wrap}
+.info-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--bd2);font-size:.82rem}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:var(--t3)}
+.info-row .val{color:var(--t1);font-weight:500;text-align:right}
+
+/* ========= RESPONSIVE ========= */
+@media(max-width:768px){
+  :root{--sidebar:0px}
+  #sidebar{position:fixed;left:-260px;z-index:200;width:260px!important;transition:left .3s}
+  #sidebar.mobile-open{left:0}
+  #main{margin-left:0!important}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .vehicle-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+
+/* ========= PRINT ========= */
+.highlight{background:rgba(26,127,255,0.15);border-radius:4px;padding:.1rem .3rem}
+.truck-interactive{display:grid;grid-template-columns:2fr 1fr;gap:1rem;align-items:start}
+@media(max-width:800px){.truck-interactive{grid-template-columns:1fr}}
+
+/* ========= LOADING ========= */
+.spinner{width:24px;height:24px;border:2px solid var(--bd);border-top-color:var(--acc);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ========= CONTACT PAGE ========= */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:680px){.contact-grid{grid-template-columns:1fr}}
+.wa-btn{background:#25d366;color:#fff;border-color:#25d366;display:inline-flex;align-items:center;gap:.5rem}
+.wa-btn:hover{background:#1ebe5d}
+.map-placeholder{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);height:220px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:.85rem;flex-direction:column;gap:.5rem}
+
+/* ========= SETTINGS PAGE ========= */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;border-bottom:1px solid var(--bd2)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:.88rem;font-weight:500;color:var(--t1)}
+.settings-desc{font-size:.73rem;color:var(--t3);margin-top:.15rem}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:99px;transition:.3s;cursor:pointer}
+.toggle-slider::after{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--acc)}
+.toggle input:checked + .toggle-slider::after{transform:translateX(18px)}
+
+/* ========= NOTIFICATION PANEL ========= */
+.notif-panel{position:fixed;top:64px;right:1rem;width:320px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);z-index:500;overflow:hidden;animation:slideDown .15s ease;max-height:480px;overflow-y:auto}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.notif-item{padding:.75rem 1rem;border-bottom:1px solid var(--bd2);cursor:pointer}
+.notif-item:hover{background:var(--bg3)}
+.notif-item:last-child{border-bottom:none}
+.notif-title{font-size:.82rem;font-weight:600;color:var(--t1);margin-bottom:.2rem}
+.notif-desc{font-size:.73rem;color:var(--t3)}
+.notif-time{font-size:.65rem;color:var(--t4);margin-top:.2rem;font-family:var(--ffm)}
+
+/* ========= EXPENSE CHART ========= */
+.expense-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem}
+.expense-bar-label{font-size:.75rem;color:var(--t2);width:100px;flex-shrink:0}
+.expense-bar-track{flex:1;height:8px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.expense-bar-fill{height:100%;border-radius:99px;background:var(--acc)}
+.expense-bar-val{font-size:.73rem;color:var(--t2);width:70px;text-align:right;flex-shrink:0;font-family:var(--ffm)}
+
+/* ========= DRIVER CARD ========= */
+.driver-card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:1.1rem;transition:all .2s;cursor:pointer}
+.driver-card:hover{border-color:var(--acc);transform:translateY(-2px)}
+.driver-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--acc3),var(--acc));display:flex;align-items:center;justify-content:center;font-family:var(--ffh);font-weight:800;font-size:1.1rem;color:#fff;margin-bottom:.75rem}
+.driver-name{font-size:.95rem;font-weight:700;color:var(--t1);margin-bottom:.2rem}
+.driver-meta{font-size:.73rem;color:var(--t3)}
+.driver-meta span{margin-right:.75rem}
+
+/* ========= REPORT ========= */
+.report-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.report-kpi{background:var(--bg3);border-radius:var(--r);padding:.9rem;text-align:center}
+.report-kpi .k-val{font-family:var(--ffh);font-size:1.6rem;font-weight:800;color:var(--t1)}
+.report-kpi .k-lbl{font-size:.68rem;color:var(--t3);text-transform:uppercase;letter-spacing:.8px}
+
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">AB</div>
+      <h1>AMIR & BILAL CO.</h1>
+      <p>FLEET MANAGEMENT SYSTEM</p>
+    </div>
+    <div class="login-error" id="login-err">Invalid email or password.</div>
+    <div class="form-group">
+      <label>Admin Email</label>
+      <input type="email" id="login-email" placeholder="admin@amirbilaico.com" value="admin@amirbilaico.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+    </div>
+    <div class="login-opts">
+      <label class="chk-label"><input type="checkbox" checked> Remember me</label>
+      <span class="link" onclick="alert('Please contact system administrator to reset password.')">Forgot password?</span>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">
+      Sign In to Dashboard
+    </button>
+    <p style="text-align:center;margin-top:1rem;font-size:.73rem;color:var(--t4)">Default: admin@amirbilaico.com / admin123</p>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">AB</div>
+      <div class="sb-logo-text">
+        <div class="co">AMIR & BILAL CO.</div>
+        <div class="sub">Fleet Management</div>
+      </div>
+    </div>
+    <div id="sidebar-toggle" onclick="toggleSidebar()">◀</div>
+    <nav class="sb-nav" id="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" data-page="dashboard">
+        <span class="ico">⊞</span><span class="lbl">Dashboard</span>
+      </div>
+
+      <div class="sb-section">Fleet</div>
+      <div class="sb-item" data-page="vehicles">
+        <span class="ico">🚛</span><span class="lbl">Vehicles</span>
+      </div>
+      <div class="sb-item" data-page="drivers">
+        <span class="ico">👤</span><span class="lbl">Drivers</span>
+      </div>
+
+      <div class="sb-section">Operations</div>
+      <div class="sb-item" data-page="trips">
+        <span class="ico">🗺</span><span class="lbl">Trips & Routes</span>
+      </div>
+      <div class="sb-item" data-page="maintenance">
+        <span class="ico">🔧</span><span class="lbl">Maintenance</span>
+      </div>
+
+      <div class="sb-section">Reports</div>
+      <div class="sb-item" data-page="reports">
+        <span class="ico">📊</span><span class="lbl">Reports & Analytics</span>
+      </div>
+
+      <div class="sb-section">System</div>
+      <div class="sb-item" data-page="contact">
+        <span class="ico">📞</span><span class="lbl">Contact</span>
+      </div>
+      <div class="sb-item" data-page="settings">
+        <span class="ico">⚙</span><span class="lbl">Settings</span>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-user-av">A</div>
+        <div class="sb-user-info">
+          <div class="name">Admin</div>
+          <div class="role">System Administrator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div id="main">
+    <div id="topbar">
+      <button class="icon-btn" id="mob-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')" style="display:none">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-search">
+        <span class="si">🔍</span>
+        <input type="text" id="global-search" placeholder="Search anything..." oninput="globalSearch(this.value)">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn notif-dot" onclick="toggleNotif()" id="notif-btn" title="Notifications">🔔</button>
+        <button class="icon-btn" onclick="exportData()" title="Export Data">💾</button>
+        <button class="icon-btn" onclick="doLogout()" title="Logout">⏻</button>
+      </div>
+    </div>
+
+    <!-- NOTIFICATION PANEL -->
+    <div class="notif-panel" id="notif-panel" style="display:none">
+      <div style="padding:.75rem 1rem;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:.85rem;font-weight:700;color:var(--t1)">Alerts & Notifications</span>
+        <span class="link" style="font-size:.72rem" onclick="clearNotifs()">Clear all</span>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+
+    <div id="page">
+      <!-- Content loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div id="modal-box"></div>
+</div>
+
+<script>
+// ========================= DATABASE =========================
+const DB = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('abfleet_'+k)||'null') }catch(e){return null} },
+  set(k,v){ localStorage.setItem('abfleet_'+k, JSON.stringify(v)) },
+  init(){
+    if(!this.get('vehicles')) this.set('vehicles', sampleVehicles());
+    if(!this.get('drivers'))  this.set('drivers',  sampleDrivers());
+    if(!this.get('trips'))    this.set('trips',    sampleTrips());
+    if(!this.get('maintenance')) this.set('maintenance', sampleMaintenance());
+    if(!this.get('expenses')) this.set('expenses', sampleExpenses());
+    if(!this.get('notifs'))   this.set('notifs',   sampleNotifs());
+  }
+};
+
+function sampleVehicles(){return[
+  {id:'v1',reg:'ABL-001',model:'Hino 700',make:'Hino',chassis:'HN7001PKX',engine:'ENB001',color:'White',driver:'d1',status:'active',city:'Lahore',purchaseDate:'2020-03-15',insurance:'EXP:2025-12-31',mileage:128500,fuel:'Diesel',year:2020,notes:'Primary long-haul truck'},
+  {id:'v2',reg:'ABL-002',model:'MAN TGX',make:'MAN',chassis:'MAN002PKY',engine:'ENB002',color:'Blue',driver:'d2',status:'transit',city:'Sukkur',purchaseDate:'2019-07-20',insurance:'EXP:2025-08-15',mileage:195000,fuel:'Diesel',year:2019,notes:''},
+  {id:'v3',reg:'ABL-003',model:'Fuso Fighter',make:'Mitsubishi',chassis:'FS003PKZ',engine:'ENB003',color:'Red',driver:'d3',status:'maintenance',city:'Lahore',purchaseDate:'2021-01-10',insurance:'EXP:2025-11-20',mileage:87300,fuel:'Diesel',year:2021,notes:'Engine overhaul due'},
+  {id:'v4',reg:'ABL-004',model:'Isuzu Giga',make:'Isuzu',chassis:'IS004PKA',engine:'ENB004',color:'Yellow',driver:'d4',status:'idle',city:'Karachi',purchaseDate:'2018-11-05',insurance:'EXP:2025-06-10',mileage:241000,fuel:'Diesel',year:2018,notes:''},
+  {id:'v5',reg:'ABL-005',model:'Hino 500',make:'Hino',chassis:'HN5005PKB',engine:'ENB005',color:'White',driver:'',status:'active',city:'Lahore',purchaseDate:'2022-06-18',insurance:'EXP:2026-06-17',mileage:45200,fuel:'Diesel',year:2022,notes:'New addition to fleet'},
+  {id:'v6',reg:'ABL-006',model:'UD Quon',make:'UD Trucks',chassis:'UD006PKC',engine:'ENB006',color:'Gray',driver:'d5',status:'delivered',city:'Karachi',purchaseDate:'2020-09-30',insurance:'EXP:2025-09-29',mileage:167800,fuel:'Diesel',year:2020,notes:''}
+]}
+
+function sampleDrivers(){return[
+  {id:'d1',name:'Muhammad Aslam',cnic:'35202-1234567-1',phone:'0300-1234567',license:'LIC-PSB-001',licExpiry:'2026-05-01',vehicle:'v1',status:'active',trips:42,joinDate:'2019-01-15',address:'Lahore, Punjab',notes:''},
+  {id:'d2',name:'Tariq Mehmood',cnic:'35202-7654321-2',phone:'0333-7654321',license:'LIC-PSB-002',licExpiry:'2025-11-15',vehicle:'v2',status:'active',trips:38,joinDate:'2019-03-20',address:'Lahore, Punjab',notes:''},
+  {id:'d3',name:'Imran Ali',cnic:'42101-9988776-3',phone:'0321-9988776',license:'LIC-PSB-003',licExpiry:'2026-02-28',vehicle:'v3',status:'on-leave',trips:25,joinDate:'2020-08-10',address:'Karachi, Sindh',notes:'On medical leave'},
+  {id:'d4',name:'Sajid Hussain',cnic:'35201-5544332-4',phone:'0312-5544332',license:'LIC-PSB-004',licExpiry:'2025-07-20',vehicle:'v4',status:'active',trips:56,joinDate:'2018-06-01',address:'Faisalabad, Punjab',notes:'Senior driver'},
+  {id:'d5',name:'Khalid Rahman',cnic:'35202-3311229-5',phone:'0345-3311229',license:'LIC-PSB-005',licExpiry:'2025-09-10',vehicle:'v6',status:'active',trips:31,joinDate:'2021-02-14',address:'Lahore, Punjab',notes:''}
+]}
+
+function sampleTrips(){return[
+  {id:'t1',vehicle:'v1',driver:'d1',from:'Lahore',to:'Karachi',depDate:'2025-05-10',depTime:'06:00',arrDate:'2025-05-12',arrTime:'18:00',status:'delivered',cargo:'Textile Goods',weight:'12,000 kg',fuel:320,cost:45000,notes:'Delivered on time'},
+  {id:'t2',vehicle:'v2',driver:'d2',from:'Lahore',to:'Karachi',depDate:'2025-05-13',depTime:'05:30',arrDate:'2025-05-15',arrTime:'19:00',status:'active',cargo:'Electronics',weight:'8,500 kg',fuel:0,cost:48000,notes:'In transit via Multan'},
+  {id:'t3',vehicle:'v6',driver:'d5',from:'Karachi',to:'Lahore',depDate:'2025-05-08',depTime:'07:00',arrDate:'2025-05-10',arrTime:'20:00',status:'delivered',cargo:'Cotton Bales',weight:'15,000 kg',fuel:310,cost:43000,notes:''},
+  {id:'t4',vehicle:'v4',driver:'d4',from:'Lahore',to:'Karachi',depDate:'2025-05-14',depTime:'08:00',arrDate:'2025-05-16',arrTime:'20:00',status:'delayed',cargo:'Machinery Parts',weight:'10,000 kg',fuel:0,cost:52000,notes:'Delayed due to road closure near Multan'},
+  {id:'t5',vehicle:'v1',driver:'d1',from:'Karachi',to:'Lahore',depDate:'2025-04-28',depTime:'06:00',arrDate:'2025-04-30',arrTime:'18:00',status:'delivered',cargo:'Sugar',weight:'18,000 kg',fuel:315,cost:41000,notes:''},
+  {id:'t6',vehicle:'v5',driver:'',from:'Lahore',to:'Karachi',depDate:'2025-05-20',depTime:'06:00',arrDate:'2025-05-22',arrTime:'18:00',status:'active',cargo:'Garments',weight:'9,000 kg',fuel:0,cost:46000,notes:'Scheduled trip'}
+]}
+
+function sampleMaintenance(){return[
+  {id:'m1',vehicle:'v1',category:'Engine',part:'Engine Oil + Filter',desc:'Regular oil change and filter replacement',workshop:'Al-Rehman Motors',cost:8500,date:'2025-04-15',condition:'Good',mileage:127000,nextDate:'2025-07-15',notes:'Used Caltex Delo 400'},
+  {id:'m2',vehicle:'v3',category:'Engine',part:'Engine Overhaul',desc:'Major engine overhaul - pistons, rings, bearings replaced',workshop:'Karachi Truck Works',cost:185000,date:'2025-05-01',condition:'Under Repair',mileage:87000,nextDate:'2025-05-30',notes:'Expected to complete in 4 weeks'},
+  {id:'m3',vehicle:'v2',category:'Tyres',part:'Front Tyres (2x)',desc:'Both front tyres replaced - old ones worn out',workshop:'Bridgestone Dealer Lahore',cost:42000,date:'2025-03-20',condition:'New',mileage:192000,nextDate:'2026-03-20',notes:'Bridgestone R150 11R22.5'},
+  {id:'m4',vehicle:'v4',category:'Brakes',part:'Brake Pads (All)',desc:'All brake pads replaced + brake oil top up',workshop:'Al-Rehman Motors',cost:22000,date:'2025-02-10',condition:'Good',mileage:238000,nextDate:'2025-08-10',notes:''},
+  {id:'m5',vehicle:'v1',category:'Battery',part:'Battery Replacement',desc:'Main battery replaced - old battery dead',workshop:'GS Yuasa Dealer',cost:18000,date:'2025-01-05',condition:'New',mileage:124000,nextDate:'2027-01-05',notes:'GS Yuasa N200 12V 200Ah'},
+  {id:'m6',vehicle:'v6',category:'Tyres',part:'Rear Tyres (4x)',desc:'All rear tyres replaced',workshop:'Continental Lahore',cost:88000,date:'2025-04-28',condition:'New',mileage:165000,nextDate:'2026-04-28',notes:''},
+  {id:'m7',vehicle:'v2',category:'Engine',part:'Air Filter',desc:'Air filter replacement',workshop:'Roadway Service Center',cost:3500,date:'2025-04-01',condition:'New',mileage:190000,nextDate:'2025-10-01',notes:''}
+]}
+
+function sampleExpenses(){return[
+  {id:'e1',vehicle:'v1',category:'Fuel',amount:32000,date:'2025-05-01',desc:'Fuel - Lahore to Karachi trip'},
+  {id:'e2',vehicle:'v2',amount:48000,category:'Maintenance',date:'2025-03-20',desc:'Tyre replacement'},
+  {id:'e3',vehicle:'v3',amount:185000,category:'Maintenance',date:'2025-05-01',desc:'Engine overhaul'},
+  {id:'e4',vehicle:'v4',amount:22000,category:'Maintenance',date:'2025-02-10',desc:'Brake service'},
+  {id:'e5',vehicle:'v1',amount:8500,category:'Maintenance',date:'2025-04-15',desc:'Oil change'},
+  {id:'e6',vehicle:'v6',amount:88000,category:'Maintenance',date:'2025-04-28',desc:'Rear tyre replacement'},
+  {id:'e7',vehicle:'v2',amount:29000,category:'Fuel',date:'2025-05-13',desc:'Fuel for Karachi trip'}
+]}
+
+function sampleNotifs(){return[
+  {id:'n1',type:'warning',title:'Insurance Expiring Soon',desc:'ABL-004 insurance expires on Jun 10, 2025',time:'1 hour ago'},
+  {id:'n2',type:'danger',title:'Engine Overhaul Pending',desc:'ABL-003 is currently under major maintenance',time:'2 hours ago'},
+  {id:'n3',type:'warning',title:'Trip Delayed',desc:'ABL-004 Lahore→Karachi trip delayed near Multan',time:'3 hours ago'},
+  {id:'n4',type:'info',title:'Trip Completed',desc:'ABL-001 Lahore→Karachi delivered successfully',time:'Yesterday'},
+  {id:'n5',type:'warning',title:'License Expiring',desc:"Driver Tariq Mehmood's license expires Nov 2025",time:'2 days ago'}
+]}
+
+// ========================= AUTH =========================
+let loggedIn = false;
+function doLogin(){
+  const e = document.getElementById('login-email').value;
+  const p = document.getElementById('login-pass').value;
+  if((e==='admin@amirbilaico.com' && p==='admin123')||(e==='admin' && p==='admin123')){
+    loggedIn=true;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    DB.init();
+    renderPage('dashboard');
+    setupNav();
+    checkMobile();
+  } else {
+    document.getElementById('login-err').style.display='block';
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('login-email').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  loggedIn=false;
+}
+
+// ========================= NAVIGATION =========================
+let currentPage = 'dashboard';
+function setupNav(){
+  document.querySelectorAll('.sb-item[data-page]').forEach(item=>{
+    item.addEventListener('click',()=>{
+      renderPage(item.dataset.page);
+      if(window.innerWidth<=768) document.getElementById('sidebar').classList.remove('mobile-open');
+    });
+  });
+}
+function renderPage(page){
+  currentPage = page;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const active = document.querySelector(`.sb-item[data-page="${page}"]`);
+  if(active) active.classList.add('active');
+  const titles = {dashboard:'Dashboard',vehicles:'Vehicle Management',drivers:'Driver Management',trips:'Trips & Routes',maintenance:'Maintenance',reports:'Reports & Analytics',contact:'Contact',settings:'Settings'};
+  document.getElementById('topbar-title').textContent = titles[page]||page;
+  const fns = {dashboard:renderDashboard,vehicles:renderVehicles,drivers:renderDrivers,trips:renderTrips,maintenance:renderMaintenance,reports:renderReports,contact:renderContact,settings:renderSettings};
+  if(fns[page]) fns[page]();
+}
+
+// ========================= SIDEBAR TOGGLE =========================
+let sidebarCollapsed = false;
+function toggleSidebar(){
+  sidebarCollapsed = !sidebarCollapsed;
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('collapsed', sidebarCollapsed);
+  document.getElementById('sidebar-toggle').textContent = sidebarCollapsed ? '▶' : '◀';
+}
+function checkMobile(){
+  const mob = window.innerWidth<=768;
+  document.getElementById('mob-menu-btn').style.display = mob?'flex':'none';
+}
+window.addEventListener('resize', checkMobile);
+
+// ========================= NOTIFICATIONS =========================
+function toggleNotif(){
+  const p = document.getElementById('notif-panel');
+  if(p.style.display==='none'){ renderNotifs(); p.style.display='block'; }
+  else p.style.display='none';
+}
+function renderNotifs(){
+  const notifs = DB.get('notifs')||[];
+  const icons = {warning:'⚠',danger:'🔴',info:'ℹ',success:'✅'};
+  document.getElementById('notif-list').innerHTML = notifs.length
+    ? notifs.map(n=>`<div class="notif-item"><div class="notif-title">${icons[n.type]||'•'} ${n.title}</div><div class="notif-desc">${n.desc}</div><div class="notif-time">${n.time}</div></div>`).join('')
+    : '<div style="padding:1.5rem;text-align:center;color:var(--t3);font-size:.82rem">No notifications</div>';
+}
+function clearNotifs(){ DB.set('notifs',[]); document.getElementById('notif-list').innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--t3);font-size:.82rem">No notifications</div>'; }
+document.addEventListener('click',e=>{ if(!document.getElementById('notif-panel').contains(e.target) && e.target.id!=='notif-btn') document.getElementById('notif-panel').style.display='none'; });
+
+// ========================= MODAL =========================
+function openModal(html, size='modal-md'){
+  document.getElementById('modal-box').className = `modal ${size}`;
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-overlay').style.display='flex';
+}
+function closeModal(e){
+  if(!e || e.target === document.getElementById('modal-overlay')) document.getElementById('modal-overlay').style.display='none';
+}
+function closeModalDirect(){ document.getElementById('modal-overlay').style.display='none'; }
+
+// ========================= EXPORT =========================
+function exportData(){
+  const data = {
+    vehicles:DB.get('vehicles'), drivers:DB.get('drivers'),
+    trips:DB.get('trips'), maintenance:DB.get('maintenance'), expenses:DB.get('expenses'),
+    exportDate: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='amir-bilal-fleet-backup.json'; a.click();
+}
+
+// ========================= GLOBAL SEARCH =========================
+function globalSearch(q){
+  if(!q.trim()||q.length<2) return;
+  const v = DB.get('vehicles')||[];
+  const d = DB.get('drivers')||[];
+  const t = DB.get('trips')||[];
+  const lq = q.toLowerCase();
+  const vr = v.filter(x=>[x.reg,x.model,x.make,x.city].join(' ').toLowerCase().includes(lq));
+  const dr = d.filter(x=>[x.name,x.cnic,x.phone].join(' ').toLowerCase().includes(lq));
+  const tr = t.filter(x=>[x.from,x.to,x.cargo].join(' ').toLowerCase().includes(lq));
+  if(vr.length) renderPage('vehicles');
+}
+
+// ========================= HELPERS =========================
+function getVeh(id){ return (DB.get('vehicles')||[]).find(v=>v.id===id)||{} }
+function getDrv(id){ return (DB.get('drivers')||[]).find(d=>d.id===id)||{} }
+function vehName(id){ const v=getVeh(id); return v.reg||'Unknown' }
+function drvName(id){ const d=getDrv(id); return d.name||'Unassigned' }
+function statusBadge(s){
+  const map={active:'badge-active',transit:'badge-transit',maintenance:'badge-maint',idle:'badge-idle',delivered:'badge-delivered',delayed:'badge-delayed',cancelled:'badge-cancelled','on-leave':'badge-idle'};
+  return `<span class="badge ${map[s]||'badge-idle'}">${s}</span>`;
+}
+function uid(){ return 'x'+Math.random().toString(36).substr(2,8) }
+function fmtDate(d){ if(!d)return 'N/A'; const [y,m,dy]=d.split('-'); return `${dy}/${m}/${y}` }
+function pkr(n){ return 'Rs. '+Number(n).toLocaleString() }
+
+// ========================= TRUCK SVG =========================
+function truckSVG(color='#1e3a5f'){
+  return `<svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:500px">
+    <!-- Body -->
+    <rect x="20" y="60" width="320" height="100" rx="8" fill="${color}" stroke="#1a7fff" stroke-width="1.5"/>
+    <!-- Cabin -->
+    <rect x="340" y="70" width="130" height="90" rx="8" fill="${color}" stroke="#1a7fff" stroke-width="1.5"/>
+    <!-- Cabin windows -->
+    <rect x="355" y="80" width="45" height="35" rx="4" fill="#0a1e3d" stroke="#1a7fff" stroke-width="1"/>
+    <rect x="410" y="80" width="50" height="35" rx="4" fill="#0a1e3d" stroke="#1a7fff" stroke-width="1"/>
+    <!-- Chassis -->
+    <rect x="15" y="155" width="460" height="12" rx="4" fill="#0c1c36" stroke="#1e3356" stroke-width="1"/>
+    <!-- Front Bumper -->
+    <rect x="462" y="145" width="18" height="22" rx="3" fill="#102240" stroke="#1a7fff" stroke-width="1"/>
+    <!-- Headlight -->
+    <rect x="462" y="80" width="14" height="8" rx="2" fill="#00c6ff" opacity="0.8"/>
+    <!-- Exhaust -->
+    <rect x="460" y="40" width="8" height="35" rx="3" fill="#0c1c36" stroke="#1e3356"/>
+    <!-- Front Tyres (2) -->
+    <circle cx="410" cy="170" r="20" fill="#0a0f1a" stroke="#1a7fff" stroke-width="2"/>
+    <circle cx="410" cy="170" r="10" fill="#102240"/>
+    <!-- Rear Tyres outer -->
+    <circle cx="120" cy="170" r="22" fill="#0a0f1a" stroke="#1a7fff" stroke-width="2"/>
+    <circle cx="120" cy="170" r="11" fill="#102240"/>
+    <circle cx="160" cy="170" r="22" fill="#0a0f1a" stroke="#1a7fff" stroke-width="2"/>
+    <circle cx="160" cy="170" r="11" fill="#102240"/>
+    <circle cx="260" cy="170" r="22" fill="#0a0f1a" stroke="#1a7fff" stroke-width="2"/>
+    <circle cx="260" cy="170" r="11" fill="#102240"/>
+    <circle cx="300" cy="170" r="22" fill="#0a0f1a" stroke="#1a7fff" stroke-width="2"/>
+    <circle cx="300" cy="170" r="11" fill="#102240"/>
+    <!-- Logo on body -->
+    <text x="170" y="115" font-family="Barlow Condensed,sans-serif" font-size="18" font-weight="800" fill="#1a7fff" text-anchor="middle" opacity="0.6">AMIR &amp; BILAL CO.</text>
+    <!-- Fuel tank -->
+    <rect x="340" y="120" width="30" height="30" rx="4" fill="#0c1c36" stroke="#1e3356"/>
+    <!-- Tail lights -->
+    <rect x="18" y="90" width="8" height="14" rx="2" fill="#ff3553" opacity="0.7"/>
+  </svg>`;
+}
+
+// ========================= DASHBOARD =========================
+function renderDashboard(){
+  const vehicles = DB.get('vehicles')||[];
+  const drivers  = DB.get('drivers')||[];
+  const trips    = DB.get('trips')||[];
+  const maint    = DB.get('maintenance')||[];
+  const expenses = DB.get('expenses')||[];
+
+  const activeVeh   = vehicles.filter(v=>v.status==='active'||v.status==='transit').length;
+  const maintVeh    = vehicles.filter(v=>v.status==='maintenance').length;
+  const activeTrips = trips.filter(t=>t.status==='active').length;
+  const delivered   = trips.filter(t=>t.status==='delivered').length;
+  const totalExp    = expenses.reduce((s,e)=>s+Number(e.amount),0);
+
+  const recentTrips = [...trips].sort((a,b)=>b.depDate.localeCompare(a.depDate)).slice(0,5);
+  const recentMaint = [...maint].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+
+  document.getElementById('page').innerHTML = `
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-label">Total Vehicles</div><div class="stat-value">${vehicles.length}</div><div class="stat-sub">${activeVeh} active</div><div class="stat-icon">🚛</div></div>
+    <div class="stat-card green"><div class="stat-label">Active Trips</div><div class="stat-value">${activeTrips}</div><div class="stat-sub">In transit now</div><div class="stat-icon">🗺</div></div>
+    <div class="stat-card amber"><div class="stat-label">Under Maintenance</div><div class="stat-value">${maintVeh}</div><div class="stat-sub">Vehicles in service</div><div class="stat-icon">🔧</div></div>
+    <div class="stat-card purple"><div class="stat-label">Completed Trips</div><div class="stat-value">${delivered}</div><div class="stat-sub">All time deliveries</div><div class="stat-icon">✅</div></div>
+    <div class="stat-card red"><div class="stat-label">Total Expenses</div><div class="stat-value" style="font-size:1.3rem">${pkr(totalExp)}</div><div class="stat-sub">All records</div><div class="stat-icon">💰</div></div>
+    <div class="stat-card teal"><div class="stat-label">Active Drivers</div><div class="stat-value">${drivers.filter(d=>d.status==='active').length}</div><div class="stat-sub">of ${drivers.length} total</div><div class="stat-icon">👤</div></div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="page-section">
+    <div class="alert alert-warning">⚠ <strong>Insurance Alert:</strong> ABL-004 insurance expires June 10, 2025. Renew immediately.</div>
+    <div class="alert alert-danger">🔴 <strong>Maintenance Alert:</strong> ABL-003 engine overhaul in progress. Vehicle unavailable.</div>
+    <div class="alert alert-warning">⚠ <strong>Trip Delayed:</strong> ABL-004 trip to Karachi delayed near Multan.</div>
+  </div>
+
+  <div class="grid-2 page-section">
+    <!-- Recent Trips -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Recent Trips</span><button class="btn btn-sm btn-outline" onclick="renderPage('trips')">View All</button></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Vehicle</th><th>Route</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>${recentTrips.map(t=>`<tr>
+          <td><span class="mono" style="font-size:.78rem;color:var(--acc2)">${vehName(t.vehicle)}</span></td>
+          <td style="color:var(--t1)">${t.from} → ${t.to}</td>
+          <td style="font-size:.75rem">${fmtDate(t.depDate)}</td>
+          <td>${statusBadge(t.status)}</td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+
+    <!-- Recent Maintenance -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Recent Maintenance</span><button class="btn btn-sm btn-outline" onclick="renderPage('maintenance')">View All</button></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Vehicle</th><th>Part</th><th>Cost</th><th>Date</th></tr></thead>
+        <tbody>${recentMaint.map(m=>`<tr>
+          <td><span class="mono" style="font-size:.78rem;color:var(--acc2)">${vehName(m.vehicle)}</span></td>
+          <td style="color:var(--t1);font-size:.8rem">${m.part}</td>
+          <td style="color:var(--amber);font-family:var(--ffm);font-size:.78rem">${pkr(m.cost)}</td>
+          <td style="font-size:.75rem">${fmtDate(m.date)}</td>
+        </tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 page-section">
+    <!-- Vehicle Status Overview -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Fleet Status Overview</span></div>
+      <div class="card-body">
+        ${['active','transit','maintenance','idle','delivered'].map(s=>{
+          const count = vehicles.filter(v=>v.status===s).length;
+          const pct = vehicles.length ? Math.round(count/vehicles.length*100) : 0;
+          return `<div style="margin-bottom:.85rem">
+            <div style="display:flex;justify-content:space-between;margin-bottom:.3rem"><span style="font-size:.8rem;color:var(--t2);text-transform:capitalize">${s}</span><span style="font-size:.78rem;color:var(--t1);font-family:var(--ffm)">${count} / ${vehicles.length}</span></div>
+            <div class="meter"><div class="meter-fill ${s==='maintenance'?'amber':s==='active'||s==='transit'?'green':s==='idle'?'blue':'blue'}" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Expense Summary -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Expense Summary</span></div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="exp-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid-2 page-section">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Monthly Maintenance Cost</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="maint-chart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Trip Activity</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="trip-chart"></canvas></div></div>
+    </div>
+  </div>`;
+
+  // Charts
+  setTimeout(()=>{
+    // Expense Doughnut
+    const expCtx = document.getElementById('exp-chart');
+    if(expCtx){
+      const cats = {};
+      (DB.get('expenses')||[]).forEach(e=>{ cats[e.category]=(cats[e.category]||0)+Number(e.amount); });
+      new Chart(expCtx,{type:'doughnut',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:['#1a7fff','#ffaa00','#00d48a','#a855f7'],borderColor:'transparent',borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+    // Maintenance Bar
+    const mCtx = document.getElementById('maint-chart');
+    if(mCtx){
+      new Chart(mCtx,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Cost (Rs.)',data:[45000,22000,42000,96500,188500,0],backgroundColor:'rgba(26,127,255,0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}},y:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}}},plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+    // Trip Line
+    const tCtx = document.getElementById('trip-chart');
+    if(tCtx){
+      new Chart(tCtx,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May'],datasets:[{label:'Trips',data:[8,12,10,14,6],borderColor:'#00c6ff',backgroundColor:'rgba(0,198,255,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#00c6ff'}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}},y:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}}},plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+  },100);
+}
+
+// ========================= VEHICLES =========================
+function renderVehicles(){
+  const vehicles = DB.get('vehicles')||[];
+  document.getElementById('page').innerHTML = `
+  <div class="section-header">
+    <div class="section-title">Fleet Vehicles <span>(${vehicles.length})</span></div>
+    <button class="btn btn-primary" onclick="openAddVehicle()">+ Add Vehicle</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="veh-search" placeholder="🔍 Search registration, model..." oninput="filterVehicles()" style="max-width:240px">
+    <select id="veh-status-filter" onchange="filterVehicles()">
+      <option value="">All Status</option>
+      <option value="active">Active</option>
+      <option value="transit">In Transit</option>
+      <option value="maintenance">Under Maintenance</option>
+      <option value="idle">Idle</option>
+      <option value="delivered">Delivered</option>
+    </select>
+    <select id="veh-make-filter" onchange="filterVehicles()">
+      <option value="">All Makes</option>
+      ${[...new Set(vehicles.map(v=>v.make))].map(m=>`<option value="${m}">${m}</option>`).join('')}
+    </select>
+  </div>
+  <div class="vehicle-grid" id="veh-grid">${renderVehCards(vehicles)}</div>`;
+}
+
+function renderVehCards(list){
+  if(!list.length) return '<div class="empty-state"><div class="ei">🚛</div><p>No vehicles found.</p></div>';
+  return list.map(v=>`
+  <div class="veh-card" onclick="openVehicleDetail('${v.id}')">
+    <div class="veh-img">
+      ${truckSVG(v.status==='maintenance'?'#2d1500':v.status==='active'?'#001e3d':'#1a1a2e')}
+      <div class="veh-status-dot">${statusBadge(v.status)}</div>
+    </div>
+    <div class="veh-info">
+      <div class="veh-reg">${v.reg}</div>
+      <div class="veh-model">${v.make} ${v.model} (${v.year})</div>
+      <hr class="divider" style="margin:.5rem 0">
+      <div class="veh-row"><span>👤 ${drvName(v.driver)||'Unassigned'}</span><span>📍 ${v.city}</span></div>
+      <div class="veh-row" style="margin-top:.3rem"><span style="font-size:.72rem;color:var(--t3)">Mileage: ${Number(v.mileage).toLocaleString()} km</span>
+      <div class="action-group">
+        <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();openEditVehicle('${v.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteVehicle('${v.id}')">🗑</button>
+      </div></div>
+    </div>
+  </div>`).join('');
+}
+
+function filterVehicles(){
+  let list = DB.get('vehicles')||[];
+  const q = document.getElementById('veh-search').value.toLowerCase();
+  const st = document.getElementById('veh-status-filter').value;
+  const mk = document.getElementById('veh-make-filter').value;
+  if(q) list=list.filter(v=>[v.reg,v.model,v.make,v.city].join(' ').toLowerCase().includes(q));
+  if(st) list=list.filter(v=>v.status===st);
+  if(mk) list=list.filter(v=>v.make===mk);
+  document.getElementById('veh-grid').innerHTML = renderVehCards(list);
+}
+
+function openAddVehicle(){
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Add New Vehicle</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Registration No.*</label><input id="nv-reg" placeholder="e.g. ABL-007"></div>
+      <div class="form-group"><label>Make/Manufacturer*</label><input id="nv-make" placeholder="e.g. Hino"></div>
+      <div class="form-group"><label>Model*</label><input id="nv-model" placeholder="e.g. Hino 700"></div>
+      <div class="form-group"><label>Year</label><input id="nv-year" type="number" placeholder="2022" value="2022"></div>
+      <div class="form-group"><label>Chassis No.</label><input id="nv-chassis" placeholder="Chassis number"></div>
+      <div class="form-group"><label>Engine No.</label><input id="nv-engine" placeholder="Engine number"></div>
+      <div class="form-group"><label>Color</label><input id="nv-color" placeholder="e.g. White"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="nv-status"><option value="active">Active</option><option value="idle">Idle</option><option value="transit">In Transit</option><option value="maintenance">Under Maintenance</option></select></div>
+      <div class="form-group"><label>Current City</label><input id="nv-city" placeholder="e.g. Lahore"></div>
+      <div class="form-group"><label>Mileage (km)</label><input id="nv-mileage" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Purchase Date</label><input id="nv-pdate" type="date"></div>
+      <div class="form-group"><label>Insurance Expiry</label><input id="nv-ins" type="date"></div>
+      <div class="form-group"><label>Fuel Type</label><select id="nv-fuel"><option>Diesel</option><option>Petrol</option><option>CNG</option></select></div>
+      <div class="form-group"><label>Assign Driver</label>
+        <select id="nv-driver"><option value="">-- Select Driver --</option>${(DB.get('drivers')||[]).map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="nv-notes" rows="2" placeholder="Additional notes..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="saveVehicle()">Save Vehicle</button></div>
+  `,'modal-lg');
+}
+
+function saveVehicle(){
+  const reg = document.getElementById('nv-reg').value.trim();
+  if(!reg){ alert('Registration number is required'); return; }
+  const vehicles = DB.get('vehicles')||[];
+  vehicles.push({
+    id:uid(), reg, make:document.getElementById('nv-make').value, model:document.getElementById('nv-model').value,
+    year:document.getElementById('nv-year').value, chassis:document.getElementById('nv-chassis').value,
+    engine:document.getElementById('nv-engine').value, color:document.getElementById('nv-color').value,
+    status:document.getElementById('nv-status').value, city:document.getElementById('nv-city').value,
+    mileage:document.getElementById('nv-mileage').value||0, purchaseDate:document.getElementById('nv-pdate').value,
+    insurance:'EXP:'+document.getElementById('nv-ins').value, driver:document.getElementById('nv-driver').value,
+    fuel:document.getElementById('nv-fuel').value, notes:document.getElementById('nv-notes').value
+  });
+  DB.set('vehicles',vehicles); closeModalDirect(); renderVehicles();
+}
+
+function openEditVehicle(id){
+  const v = getVeh(id);
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Edit Vehicle — ${v.reg}</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Registration No.</label><input id="ev-reg" value="${v.reg||''}"></div>
+      <div class="form-group"><label>Make</label><input id="ev-make" value="${v.make||''}"></div>
+      <div class="form-group"><label>Model</label><input id="ev-model" value="${v.model||''}"></div>
+      <div class="form-group"><label>Year</label><input id="ev-year" type="number" value="${v.year||''}"></div>
+      <div class="form-group"><label>Color</label><input id="ev-color" value="${v.color||''}"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="ev-status"><option value="active" ${v.status==='active'?'selected':''}>Active</option><option value="idle" ${v.status==='idle'?'selected':''}>Idle</option><option value="transit" ${v.status==='transit'?'selected':''}>In Transit</option><option value="maintenance" ${v.status==='maintenance'?'selected':''}>Under Maintenance</option><option value="delivered" ${v.status==='delivered'?'selected':''}>Delivered</option></select></div>
+      <div class="form-group"><label>Current City</label><input id="ev-city" value="${v.city||''}"></div>
+      <div class="form-group"><label>Mileage (km)</label><input id="ev-mileage" type="number" value="${v.mileage||0}"></div>
+      <div class="form-group"><label>Assign Driver</label>
+        <select id="ev-driver"><option value="">-- Unassigned --</option>${(DB.get('drivers')||[]).map(d=>`<option value="${d.id}" ${v.driver===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="ev-notes" rows="2">${v.notes||''}</textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="updateVehicle('${id}')">Update</button></div>
+  `,'modal-lg');
+}
+
+function updateVehicle(id){
+  const vehicles = DB.get('vehicles')||[];
+  const idx = vehicles.findIndex(v=>v.id===id);
+  if(idx<0) return;
+  vehicles[idx] = {...vehicles[idx],
+    reg:document.getElementById('ev-reg').value, make:document.getElementById('ev-make').value,
+    model:document.getElementById('ev-model').value, year:document.getElementById('ev-year').value,
+    color:document.getElementById('ev-color').value, status:document.getElementById('ev-status').value,
+    city:document.getElementById('ev-city').value, mileage:document.getElementById('ev-mileage').value,
+    driver:document.getElementById('ev-driver').value, notes:document.getElementById('ev-notes').value
+  };
+  DB.set('vehicles',vehicles); closeModalDirect(); renderVehicles();
+}
+
+function deleteVehicle(id){
+  if(!confirm('Remove this vehicle from the fleet? This action cannot be undone.')) return;
+  DB.set('vehicles',(DB.get('vehicles')||[]).filter(v=>v.id!==id)); renderVehicles();
+}
+
+// ========================= VEHICLE DETAIL =========================
+function openVehicleDetail(id){
+  const v = getVeh(id);
+  const maint = (DB.get('maintenance')||[]).filter(m=>m.vehicle===id);
+  const trips = (DB.get('trips')||[]).filter(t=>t.vehicle===id);
+  const expenses = (DB.get('expenses')||[]).filter(e=>e.vehicle===id);
+  const totalExp = expenses.reduce((s,e)=>s+Number(e.amount),0);
+
+  openModal(`
+  <div class="modal-header">
+    <div>
+      <div class="modal-title">${v.reg} — ${v.make} ${v.model}</div>
+      <div style="font-size:.73rem;color:var(--t3);margin-top:.15rem">${statusBadge(v.status)} &nbsp; ${v.city}</div>
+    </div>
+    <button class="icon-btn" onclick="closeModalDirect()">✕</button>
+  </div>
+  <div class="modal-body" style="padding-top:.5rem">
+    <div class="tabs" id="vd-tabs">
+      <div class="tab active" onclick="switchVdTab('overview',this)">Overview</div>
+      <div class="tab" onclick="switchVdTab('trips',this)">Trips (${trips.length})</div>
+      <div class="tab" onclick="switchVdTab('maintenance',this)">Maintenance (${maint.length})</div>
+      <div class="tab" onclick="switchVdTab('truck',this)">Truck View</div>
+      <div class="tab" onclick="switchVdTab('expenses',this)">Expenses</div>
+    </div>
+    <div id="vd-content">
+      <!-- Overview tab -->
+      <div id="vd-overview">
+        <div class="grid-2">
+          <div>
+            <div class="card-title" style="margin-bottom:.75rem;font-size:.9rem">Vehicle Info</div>
+            <div class="info-row"><span class="lbl">Registration</span><span class="val mono">${v.reg}</span></div>
+            <div class="info-row"><span class="lbl">Make / Model</span><span class="val">${v.make} ${v.model}</span></div>
+            <div class="info-row"><span class="lbl">Year</span><span class="val">${v.year}</span></div>
+            <div class="info-row"><span class="lbl">Color</span><span class="val">${v.color}</span></div>
+            <div class="info-row"><span class="lbl">Chassis No.</span><span class="val mono" style="font-size:.75rem">${v.chassis||'—'}</span></div>
+            <div class="info-row"><span class="lbl">Engine No.</span><span class="val mono" style="font-size:.75rem">${v.engine||'—'}</span></div>
+            <div class="info-row"><span class="lbl">Fuel Type</span><span class="val">${v.fuel||'Diesel'}</span></div>
+            <div class="info-row"><span class="lbl">Mileage</span><span class="val">${Number(v.mileage).toLocaleString()} km</span></div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:.75rem;font-size:.9rem">Assignment & Insurance</div>
+            <div class="info-row"><span class="lbl">Driver</span><span class="val">${drvName(v.driver)}</span></div>
+            <div class="info-row"><span class="lbl">Current City</span><span class="val">${v.city}</span></div>
+            <div class="info-row"><span class="lbl">Status</span><span class="val">${statusBadge(v.status)}</span></div>
+            <div class="info-row"><span class="lbl">Purchase Date</span><span class="val">${fmtDate(v.purchaseDate)}</span></div>
+            <div class="info-row"><span class="lbl">Insurance</span><span class="val">${v.insurance||'—'}</span></div>
+            <div class="info-row"><span class="lbl">Total Trips</span><span class="val">${trips.length}</span></div>
+            <div class="info-row"><span class="lbl">Total Expenses</span><span class="val" style="color:var(--amber)">${pkr(totalExp)}</span></div>
+            <div class="info-row"><span class="lbl">Maintenance Records</span><span class="val">${maint.length}</span></div>
+          </div>
+        </div>
+        ${v.notes?`<div class="alert alert-info" style="margin-top:1rem">📝 ${v.notes}</div>`:''}
+      </div>
+
+      <div id="vd-trips" style="display:none">
+        ${trips.length ? `<div class="table-wrap"><table><thead><tr><th>Route</th><th>Date</th><th>Cargo</th><th>Status</th><th>Cost</th></tr></thead><tbody>
+        ${trips.map(t=>`<tr><td>${t.from} → ${t.to}</td><td>${fmtDate(t.depDate)}</td><td style="color:var(--t1)">${t.cargo||'—'}</td><td>${statusBadge(t.status)}</td><td class="mono" style="color:var(--amber)">${pkr(t.cost)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty-state"><div class="ei">🗺</div><p>No trips recorded for this vehicle.</p></div>'}
+        <div style="margin-top:1rem"><button class="btn btn-primary btn-sm" onclick="closeModalDirect();renderPage('trips')">+ Add Trip</button></div>
+      </div>
+
+      <div id="vd-maintenance" style="display:none">
+        ${maint.length ? `<div class="timeline">${maint.map(m=>`<div class="tl-item ${m.category==='Engine'?'blue':m.category==='Tyres'?'green':'amber'}">
+          <div class="tl-date">${fmtDate(m.date)} • ${m.workshop}</div>
+          <div class="tl-title">${m.category}: ${m.part}</div>
+          <div class="tl-desc">${m.desc} — Cost: <strong style="color:var(--amber)">${pkr(m.cost)}</strong></div>
+          ${m.nextDate?`<div class="tl-desc" style="color:var(--acc2)">Next service: ${fmtDate(m.nextDate)}</div>`:''}
+        </div>`).join('')}</div>` : '<div class="empty-state"><div class="ei">🔧</div><p>No maintenance records.</p></div>'}
+        <div style="margin-top:1rem"><button class="btn btn-primary btn-sm" onclick="closeModalDirect();renderPage('maintenance')">+ Add Record</button></div>
+      </div>
+
+      <div id="vd-truck" style="display:none">
+        <div style="text-align:center;margin-bottom:1rem;padding:1.5rem;background:var(--bg3);border-radius:var(--r);border:1px solid var(--bd)">
+          ${truckSVG()}
+        </div>
+        <p style="text-align:center;color:var(--t3);font-size:.8rem;margin-bottom:1.5rem">Click a part below to view its maintenance details</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem">
+          ${['Engine','Tyres','Brakes','Battery','Transmission','Fuel System','Cooling System','Suspension','Lights','Oil System'].map(part=>{
+            const records = maint.filter(m=>m.category===part||m.part.toLowerCase().includes(part.toLowerCase()));
+            return `<button class="btn btn-outline" style="justify-content:flex-start;gap:.4rem;font-size:.78rem" onclick="showPartDetail('${part}','${id}')">
+              ${{Engine:'⚙',Tyres:'🔄',Brakes:'🛑',Battery:'🔋',Transmission:'⚡',Cooling:'❄','Fuel System':'⛽','Cooling System':'❄',Suspension:'🔩',Lights:'💡','Oil System':'🛢'}[part]||'🔧'} ${part}
+              ${records.length?`<span class="badge badge-transit" style="margin-left:auto">${records.length}</span>`:''}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div id="vd-expenses" style="display:none">
+        ${expenses.length ? `
+          <div class="report-kpi-grid">
+            <div class="report-kpi"><div class="k-val">${expenses.length}</div><div class="k-lbl">Records</div></div>
+            <div class="report-kpi"><div class="k-val" style="font-size:1.2rem">${pkr(totalExp)}</div><div class="k-lbl">Total Spent</div></div>
+            <div class="report-kpi"><div class="k-val" style="font-size:1.2rem">${pkr(Math.round(totalExp/expenses.length))}</div><div class="k-lbl">Avg/Record</div></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Category</th><th>Description</th><th>Date</th><th>Amount</th></tr></thead>
+          <tbody>${expenses.map(e=>`<tr><td>${e.category}</td><td style="color:var(--t1)">${e.desc}</td><td>${fmtDate(e.date)}</td><td class="mono" style="color:var(--amber)">${pkr(e.amount)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty-state"><div class="ei">💰</div><p>No expense records.</p></div>'}
+      </div>
+    </div>
+  </div>
+  `,'modal-lg');
+}
+
+function switchVdTab(tab, el){
+  document.querySelectorAll('#vd-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['overview','trips','maintenance','truck','expenses'].forEach(t=>{ const el2=document.getElementById('vd-'+t); if(el2) el2.style.display=t===tab?'block':'none'; });
+}
+
+function showPartDetail(part, vehId){
+  const maint = (DB.get('maintenance')||[]).filter(m=>m.vehicle===vehId && (m.category===part || m.part.toLowerCase().includes(part.toLowerCase())));
+  openModal(`
+  <div class="modal-header"><span class="modal-title">${part} — Maintenance History</span><button class="icon-btn" onclick="closeModalDirect();openVehicleDetail('${vehId}')">← Back</button></div>
+  <div class="modal-body">
+    ${maint.length ? `<div class="timeline">${maint.map(m=>`<div class="tl-item blue">
+      <div class="tl-date">${fmtDate(m.date)} • Mileage: ${Number(m.mileage||0).toLocaleString()} km</div>
+      <div class="tl-title">${m.part}</div>
+      <div class="tl-desc">${m.desc}</div>
+      <div class="tl-desc">Workshop: ${m.workshop} | Cost: <strong style="color:var(--amber)">${pkr(m.cost)}</strong></div>
+      <div class="tl-desc">Condition: ${m.condition} ${m.nextDate?'| Next service: '+fmtDate(m.nextDate):''}</div>
+      ${m.notes?`<div class="tl-desc" style="color:var(--t2);font-style:italic">${m.notes}</div>`:''}
+    </div>`).join('')}</div>`
+    : `<div class="empty-state"><div class="ei">🔧</div><p>No ${part} maintenance records for this vehicle.</p></div>`}
+    <div style="margin-top:1rem"><button class="btn btn-primary btn-sm" onclick="closeModalDirect();renderPage('maintenance')">+ Add ${part} Record</button></div>
+  </div>
+  `,'modal-md');
+}
+
+// ========================= DRIVERS =========================
+function renderDrivers(){
+  const drivers = DB.get('drivers')||[];
+  document.getElementById('page').innerHTML = `
+  <div class="section-header">
+    <div class="section-title">Driver Management <span>(${drivers.length})</span></div>
+    <button class="btn btn-primary" onclick="openAddDriver()">+ Add Driver</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="drv-search" placeholder="🔍 Search name, CNIC..." oninput="filterDrivers()" style="max-width:240px">
+    <select id="drv-status-filter" onchange="filterDrivers()">
+      <option value="">All Status</option>
+      <option value="active">Active</option>
+      <option value="on-leave">On Leave</option>
+    </select>
+  </div>
+  <div class="grid-3" id="drv-grid">${renderDrvCards(drivers)}</div>`;
+}
+
+function renderDrvCards(list){
+  if(!list.length) return '<div class="empty-state"><div class="ei">👤</div><p>No drivers found.</p></div>';
+  return list.map(d=>`
+  <div class="driver-card" onclick="openDriverDetail('${d.id}')">
+    <div class="driver-av">${d.name.substring(0,2).toUpperCase()}</div>
+    <div class="driver-name">${d.name}</div>
+    <div class="driver-meta">
+      <span>📱 ${d.phone}</span>
+      <span>${statusBadge(d.status)}</span>
+    </div>
+    <hr class="divider" style="margin:.6rem 0">
+    <div class="driver-meta">
+      <span>🚛 ${vehName(d.vehicle)||'Unassigned'}</span>
+      <span>📦 ${d.trips} trips</span>
+    </div>
+    <div class="action-group" style="margin-top:.75rem">
+      <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();openEditDriver('${d.id}')">✏️ Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteDriver('${d.id}')">🗑</button>
+    </div>
+  </div>`).join('');
+}
+
+function filterDrivers(){
+  let list = DB.get('drivers')||[];
+  const q = document.getElementById('drv-search').value.toLowerCase();
+  const st = document.getElementById('drv-status-filter').value;
+  if(q) list=list.filter(d=>[d.name,d.cnic,d.phone].join(' ').toLowerCase().includes(q));
+  if(st) list=list.filter(d=>d.status===st);
+  document.getElementById('drv-grid').innerHTML = renderDrvCards(list);
+}
+
+function openDriverDetail(id){
+  const d = getDrv(id);
+  const trips = (DB.get('trips')||[]).filter(t=>t.driver===id);
+  openModal(`
+  <div class="modal-header"><span class="modal-title">${d.name}</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="grid-2">
+      <div>
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+          <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--acc3),var(--acc));display:flex;align-items:center;justify-content:center;font-family:var(--ffh);font-weight:800;font-size:1.5rem;color:#fff">${d.name.substring(0,2).toUpperCase()}</div>
+          <div><div style="font-family:var(--ffh);font-size:1.2rem;font-weight:700">${d.name}</div><div>${statusBadge(d.status)}</div></div>
+        </div>
+        <div class="info-row"><span class="lbl">CNIC</span><span class="val mono">${d.cnic}</span></div>
+        <div class="info-row"><span class="lbl">Phone</span><span class="val">${d.phone}</span></div>
+        <div class="info-row"><span class="lbl">License No.</span><span class="val mono">${d.license}</span></div>
+        <div class="info-row"><span class="lbl">License Expiry</span><span class="val">${fmtDate(d.licExpiry)}</span></div>
+        <div class="info-row"><span class="lbl">Address</span><span class="val">${d.address}</span></div>
+        <div class="info-row"><span class="lbl">Join Date</span><span class="val">${fmtDate(d.joinDate)}</span></div>
+      </div>
+      <div>
+        <div class="info-row"><span class="lbl">Assigned Vehicle</span><span class="val" style="color:var(--acc2)">${vehName(d.vehicle)||'None'}</span></div>
+        <div class="info-row"><span class="lbl">Total Trips</span><span class="val">${trips.length}</span></div>
+        ${d.notes?`<div class="alert alert-info" style="margin-top:1rem">📝 ${d.notes}</div>`:''}
+      </div>
+    </div>
+    <div style="margin-top:1.5rem">
+      <div class="section-title" style="font-size:1rem;margin-bottom:.75rem">Trip History</div>
+      ${trips.length ? `<div class="table-wrap"><table><thead><tr><th>Route</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>${trips.map(t=>`<tr><td>${t.from} → ${t.to}</td><td>${fmtDate(t.depDate)}</td><td>${statusBadge(t.status)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty-state" style="padding:1rem"><p>No trips recorded.</p></div>'}
+    </div>
+  </div>`,'modal-md');
+}
+
+function openAddDriver(){
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Add New Driver</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name*</label><input id="nd-name" placeholder="Muhammad Aslam"></div>
+      <div class="form-group"><label>CNIC*</label><input id="nd-cnic" placeholder="35202-1234567-1"></div>
+      <div class="form-group"><label>Phone*</label><input id="nd-phone" placeholder="0300-1234567"></div>
+      <div class="form-group"><label>License No.</label><input id="nd-lic" placeholder="LIC-PSB-006"></div>
+      <div class="form-group"><label>License Expiry</label><input id="nd-licexp" type="date"></div>
+      <div class="form-group"><label>Status</label><select id="nd-status"><option value="active">Active</option><option value="on-leave">On Leave</option></select></div>
+      <div class="form-group"><label>Assign Vehicle</label>
+        <select id="nd-veh"><option value="">-- Select Vehicle --</option>${(DB.get('vehicles')||[]).map(v=>`<option value="${v.id}">${v.reg}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Join Date</label><input id="nd-join" type="date"></div>
+      <div class="form-group"><label>Address</label><input id="nd-addr" placeholder="City, Province"></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="nd-notes" rows="2"></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="saveDriver()">Save Driver</button></div>
+  `,'modal-lg');
+}
+
+function saveDriver(){
+  const name = document.getElementById('nd-name').value.trim();
+  if(!name){ alert('Name is required'); return; }
+  const drivers = DB.get('drivers')||[];
+  drivers.push({
+    id:uid(), name, cnic:document.getElementById('nd-cnic').value,
+    phone:document.getElementById('nd-phone').value, license:document.getElementById('nd-lic').value,
+    licExpiry:document.getElementById('nd-licexp').value, status:document.getElementById('nd-status').value,
+    vehicle:document.getElementById('nd-veh').value, joinDate:document.getElementById('nd-join').value,
+    address:document.getElementById('nd-addr').value, notes:document.getElementById('nd-notes').value, trips:0
+  });
+  DB.set('drivers',drivers); closeModalDirect(); renderDrivers();
+}
+
+function openEditDriver(id){
+  const d = getDrv(id);
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Edit Driver — ${d.name}</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input id="ed-name" value="${d.name||''}"></div>
+      <div class="form-group"><label>CNIC</label><input id="ed-cnic" value="${d.cnic||''}"></div>
+      <div class="form-group"><label>Phone</label><input id="ed-phone" value="${d.phone||''}"></div>
+      <div class="form-group"><label>License No.</label><input id="ed-lic" value="${d.license||''}"></div>
+      <div class="form-group"><label>License Expiry</label><input id="ed-licexp" type="date" value="${d.licExpiry||''}"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="ed-status"><option value="active" ${d.status==='active'?'selected':''}>Active</option><option value="on-leave" ${d.status==='on-leave'?'selected':''}>On Leave</option></select></div>
+      <div class="form-group"><label>Assign Vehicle</label>
+        <select id="ed-veh"><option value="">-- Unassigned --</option>${(DB.get('vehicles')||[]).map(v=>`<option value="${v.id}" ${d.vehicle===v.id?'selected':''}>${v.reg}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Address</label><input id="ed-addr" value="${d.address||''}"></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="ed-notes" rows="2">${d.notes||''}</textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="updateDriver('${id}')">Update</button></div>
+  `,'modal-lg');
+}
+
+function updateDriver(id){
+  const drivers = DB.get('drivers')||[];
+  const idx = drivers.findIndex(d=>d.id===id);
+  if(idx<0) return;
+  drivers[idx] = {...drivers[idx],
+    name:document.getElementById('ed-name').value, cnic:document.getElementById('ed-cnic').value,
+    phone:document.getElementById('ed-phone').value, license:document.getElementById('ed-lic').value,
+    licExpiry:document.getElementById('ed-licexp').value, status:document.getElementById('ed-status').value,
+    vehicle:document.getElementById('ed-veh').value, address:document.getElementById('ed-addr').value,
+    notes:document.getElementById('ed-notes').value
+  };
+  DB.set('drivers',drivers); closeModalDirect(); renderDrivers();
+}
+
+function deleteDriver(id){
+  if(!confirm('Delete this driver record?')) return;
+  DB.set('drivers',(DB.get('drivers')||[]).filter(d=>d.id!==id)); renderDrivers();
+}
+
+// ========================= TRIPS =========================
+function renderTrips(){
+  const trips = DB.get('trips')||[];
+  document.getElementById('page').innerHTML = `
+  <div class="section-header">
+    <div class="section-title">Trips & Routes <span>(${trips.length})</span></div>
+    <button class="btn btn-primary" onclick="openAddTrip()">+ New Trip</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="tr-search" placeholder="🔍 Search route, cargo..." oninput="filterTrips()" style="max-width:240px">
+    <select id="tr-status-filter" onchange="filterTrips()">
+      <option value="">All Status</option>
+      <option value="active">Active</option>
+      <option value="delivered">Delivered</option>
+      <option value="delayed">Delayed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <select id="tr-route-filter" onchange="filterTrips()">
+      <option value="">All Routes</option>
+      <option value="Lahore-Karachi">Lahore → Karachi</option>
+      <option value="Karachi-Lahore">Karachi → Lahore</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="trips-table">
+        <thead><tr><th>Vehicle</th><th>Driver</th><th>Route</th><th>Departure</th><th>ETA</th><th>Cargo</th><th>Status</th><th>Cost</th><th>Actions</th></tr></thead>
+        <tbody id="trips-tbody">${renderTripRows(trips)}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderTripRows(list){
+  if(!list.length) return '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--t3)">No trips found</td></tr>';
+  return list.map(t=>`<tr>
+    <td><span class="mono" style="color:var(--acc2);font-size:.78rem">${vehName(t.vehicle)}</span></td>
+    <td style="color:var(--t1)">${drvName(t.driver)}</td>
+    <td><strong style="color:var(--t1)">${t.from}</strong> <span style="color:var(--t3)">→</span> <strong style="color:var(--t1)">${t.to}</strong></td>
+    <td style="font-size:.75rem">${fmtDate(t.depDate)} ${t.depTime||''}</td>
+    <td style="font-size:.75rem">${fmtDate(t.arrDate)}</td>
+    <td style="color:var(--t2);font-size:.8rem">${t.cargo||'—'}</td>
+    <td>${statusBadge(t.status)}</td>
+    <td class="mono" style="color:var(--amber);font-size:.78rem">${pkr(t.cost)}</td>
+    <td><div class="action-group">
+      <button class="btn btn-sm btn-outline" onclick="openTripDetail('${t.id}')">👁</button>
+      <button class="btn btn-sm btn-outline" onclick="openEditTrip('${t.id}')">✏️</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteTrip('${t.id}')">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterTrips(){
+  let list = DB.get('trips')||[];
+  const q = document.getElementById('tr-search').value.toLowerCase();
+  const st = document.getElementById('tr-status-filter').value;
+  const rt = document.getElementById('tr-route-filter').value;
+  if(q) list=list.filter(t=>[t.from,t.to,t.cargo,vehName(t.vehicle),drvName(t.driver)].join(' ').toLowerCase().includes(q));
+  if(st) list=list.filter(t=>t.status===st);
+  if(rt){ const [f,to]=rt.split('-'); list=list.filter(t=>t.from===f&&t.to===to); }
+  document.getElementById('trips-tbody').innerHTML = renderTripRows(list);
+}
+
+function openAddTrip(){
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Create New Trip</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Vehicle*</label>
+        <select id="nt-veh"><option value="">-- Select Vehicle --</option>${(DB.get('vehicles')||[]).map(v=>`<option value="${v.id}">${v.reg} — ${v.model}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Driver</label>
+        <select id="nt-drv"><option value="">-- Select Driver --</option>${(DB.get('drivers')||[]).map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>From (Departure City)*</label>
+        <select id="nt-from"><option value="Lahore">Lahore</option><option value="Karachi">Karachi</option><option value="Multan">Multan</option><option value="Faisalabad">Faisalabad</option><option value="Islamabad">Islamabad</option><option value="Peshawar">Peshawar</option><option value="Quetta">Quetta</option></select></div>
+      <div class="form-group"><label>To (Destination City)*</label>
+        <select id="nt-to"><option value="Karachi">Karachi</option><option value="Lahore">Lahore</option><option value="Multan">Multan</option><option value="Faisalabad">Faisalabad</option><option value="Islamabad">Islamabad</option><option value="Peshawar">Peshawar</option><option value="Quetta">Quetta</option></select></div>
+      <div class="form-group"><label>Departure Date*</label><input id="nt-depdate" type="date"></div>
+      <div class="form-group"><label>Departure Time</label><input id="nt-deptime" type="time" value="06:00"></div>
+      <div class="form-group"><label>Est. Arrival Date</label><input id="nt-arrdate" type="date"></div>
+      <div class="form-group"><label>Est. Arrival Time</label><input id="nt-arrtime" type="time" value="18:00"></div>
+      <div class="form-group"><label>Cargo Description</label><input id="nt-cargo" placeholder="e.g. Textile Goods"></div>
+      <div class="form-group"><label>Cargo Weight (kg)</label><input id="nt-weight" placeholder="e.g. 12,000 kg"></div>
+      <div class="form-group"><label>Trip Cost (Rs.)</label><input id="nt-cost" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="nt-status"><option value="active">Active</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="nt-notes" rows="2" placeholder="Route details, special instructions..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="saveTrip()">Save Trip</button></div>
+  `,'modal-lg');
+}
+
+function saveTrip(){
+  const veh = document.getElementById('nt-veh').value;
+  if(!veh){ alert('Please select a vehicle'); return; }
+  const trips = DB.get('trips')||[];
+  trips.push({
+    id:uid(), vehicle:veh, driver:document.getElementById('nt-drv').value,
+    from:document.getElementById('nt-from').value, to:document.getElementById('nt-to').value,
+    depDate:document.getElementById('nt-depdate').value, depTime:document.getElementById('nt-deptime').value,
+    arrDate:document.getElementById('nt-arrdate').value, arrTime:document.getElementById('nt-arrtime').value,
+    cargo:document.getElementById('nt-cargo').value, weight:document.getElementById('nt-weight').value,
+    cost:document.getElementById('nt-cost').value||0, status:document.getElementById('nt-status').value,
+    notes:document.getElementById('nt-notes').value, fuel:0
+  });
+  DB.set('trips',trips); closeModalDirect(); renderTrips();
+}
+
+function openTripDetail(id){
+  const t = DB.get('trips').find(x=>x.id===id)||{};
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Trip Details</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="grid-2">
+      <div>
+        <div class="info-row"><span class="lbl">Vehicle</span><span class="val mono" style="color:var(--acc2)">${vehName(t.vehicle)}</span></div>
+        <div class="info-row"><span class="lbl">Driver</span><span class="val">${drvName(t.driver)}</span></div>
+        <div class="info-row"><span class="lbl">Route</span><span class="val">${t.from} → ${t.to}</span></div>
+        <div class="info-row"><span class="lbl">Departure</span><span class="val">${fmtDate(t.depDate)} ${t.depTime||''}</span></div>
+        <div class="info-row"><span class="lbl">Est. Arrival</span><span class="val">${fmtDate(t.arrDate)} ${t.arrTime||''}</span></div>
+        <div class="info-row"><span class="lbl">Status</span><span class="val">${statusBadge(t.status)}</span></div>
+      </div>
+      <div>
+        <div class="info-row"><span class="lbl">Cargo</span><span class="val">${t.cargo||'—'}</span></div>
+        <div class="info-row"><span class="lbl">Weight</span><span class="val">${t.weight||'—'}</span></div>
+        <div class="info-row"><span class="lbl">Trip Cost</span><span class="val" style="color:var(--amber)">${pkr(t.cost)}</span></div>
+        <div class="info-row"><span class="lbl">Fuel Used</span><span class="val">${t.fuel||'—'} L</span></div>
+      </div>
+    </div>
+    ${t.notes?`<div class="alert alert-info" style="margin-top:1rem">📝 ${t.notes}</div>`:''}
+  </div>
+  `,'modal-md');
+}
+
+function openEditTrip(id){
+  const t = DB.get('trips').find(x=>x.id===id)||{};
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Edit Trip</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Cargo</label><input id="et-cargo" value="${t.cargo||''}"></div>
+      <div class="form-group"><label>Weight</label><input id="et-weight" value="${t.weight||''}"></div>
+      <div class="form-group"><label>Cost (Rs.)</label><input id="et-cost" type="number" value="${t.cost||0}"></div>
+      <div class="form-group"><label>Fuel Used (L)</label><input id="et-fuel" type="number" value="${t.fuel||0}"></div>
+      <div class="form-group"><label>Arrival Date</label><input id="et-arrdate" type="date" value="${t.arrDate||''}"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="et-status">
+          <option value="active" ${t.status==='active'?'selected':''}>Active</option>
+          <option value="delivered" ${t.status==='delivered'?'selected':''}>Delivered</option>
+          <option value="delayed" ${t.status==='delayed'?'selected':''}>Delayed</option>
+          <option value="cancelled" ${t.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select></div>
+      <div class="form-group form-full"><label>Notes</label><textarea id="et-notes" rows="2">${t.notes||''}</textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="updateTrip('${id}')">Update</button></div>
+  `,'modal-md');
+}
+
+function updateTrip(id){
+  const trips = DB.get('trips')||[];
+  const idx = trips.findIndex(t=>t.id===id);
+  if(idx<0) return;
+  trips[idx] = {...trips[idx],
+    cargo:document.getElementById('et-cargo').value, weight:document.getElementById('et-weight').value,
+    cost:document.getElementById('et-cost').value, fuel:document.getElementById('et-fuel').value,
+    arrDate:document.getElementById('et-arrdate').value, status:document.getElementById('et-status').value,
+    notes:document.getElementById('et-notes').value
+  };
+  DB.set('trips',trips); closeModalDirect(); renderTrips();
+}
+
+function deleteTrip(id){
+  if(!confirm('Delete this trip record?')) return;
+  DB.set('trips',(DB.get('trips')||[]).filter(t=>t.id!==id)); renderTrips();
+}
+
+// ========================= MAINTENANCE =========================
+function renderMaintenance(){
+  const maint = DB.get('maintenance')||[];
+  const vehicles = DB.get('vehicles')||[];
+  document.getElementById('page').innerHTML = `
+  <div class="section-header">
+    <div class="section-title">Maintenance Records <span>(${maint.length})</span></div>
+    <button class="btn btn-primary" onclick="openAddMaint()">+ Add Record</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="mt-search" placeholder="🔍 Search part, workshop..." oninput="filterMaint()" style="max-width:240px">
+    <select id="mt-veh-filter" onchange="filterMaint()">
+      <option value="">All Vehicles</option>
+      ${vehicles.map(v=>`<option value="${v.id}">${v.reg}</option>`).join('')}
+    </select>
+    <select id="mt-cat-filter" onchange="filterMaint()">
+      <option value="">All Categories</option>
+      <option value="Engine">Engine</option>
+      <option value="Tyres">Tyres</option>
+      <option value="Brakes">Brakes</option>
+      <option value="Battery">Battery</option>
+      <option value="Transmission">Transmission</option>
+      <option value="Suspension">Suspension</option>
+      <option value="General">General</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vehicle</th><th>Category</th><th>Part</th><th>Workshop</th><th>Date</th><th>Mileage</th><th>Cost</th><th>Condition</th><th>Next Service</th><th>Actions</th></tr></thead>
+        <tbody id="maint-tbody">${renderMaintRows(maint)}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderMaintRows(list){
+  if(!list.length) return '<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--t3)">No maintenance records found</td></tr>';
+  return list.map(m=>`<tr>
+    <td><span class="mono" style="color:var(--acc2);font-size:.78rem">${vehName(m.vehicle)}</span></td>
+    <td><span class="badge badge-transit">${m.category}</span></td>
+    <td style="color:var(--t1);font-size:.82rem">${m.part}</td>
+    <td style="font-size:.78rem;color:var(--t2)">${m.workshop}</td>
+    <td style="font-size:.75rem">${fmtDate(m.date)}</td>
+    <td style="font-family:var(--ffm);font-size:.75rem">${Number(m.mileage||0).toLocaleString()} km</td>
+    <td style="color:var(--amber);font-family:var(--ffm);font-size:.78rem">${pkr(m.cost)}</td>
+    <td><span class="badge ${m.condition==='Good'||m.condition==='New'?'badge-active':m.condition==='Under Repair'?'badge-maint':'badge-idle'}">${m.condition}</span></td>
+    <td style="font-size:.75rem;color:var(--acc2)">${fmtDate(m.nextDate)}</td>
+    <td><div class="action-group">
+      <button class="btn btn-sm btn-outline" onclick="openMaintDetail('${m.id}')">👁</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteMaint('${m.id}')">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterMaint(){
+  let list = DB.get('maintenance')||[];
+  const q = document.getElementById('mt-search').value.toLowerCase();
+  const vf = document.getElementById('mt-veh-filter').value;
+  const cf = document.getElementById('mt-cat-filter').value;
+  if(q) list=list.filter(m=>[m.part,m.workshop,m.desc,m.category].join(' ').toLowerCase().includes(q));
+  if(vf) list=list.filter(m=>m.vehicle===vf);
+  if(cf) list=list.filter(m=>m.category===cf);
+  document.getElementById('maint-tbody').innerHTML = renderMaintRows(list);
+}
+
+function openAddMaint(){
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Add Maintenance Record</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Vehicle*</label>
+        <select id="nm-veh"><option value="">-- Select Vehicle --</option>${(DB.get('vehicles')||[]).map(v=>`<option value="${v.id}">${v.reg} — ${v.model}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Category*</label>
+        <select id="nm-cat"><option value="Engine">Engine</option><option value="Tyres">Tyres</option><option value="Brakes">Brakes</option><option value="Battery">Battery</option><option value="Transmission">Transmission</option><option value="Suspension">Suspension</option><option value="Lights">Lights</option><option value="Cooling System">Cooling System</option><option value="Fuel System">Fuel System</option><option value="General">General Service</option></select></div>
+      <div class="form-group"><label>Part Repaired/Replaced*</label><input id="nm-part" placeholder="e.g. Engine Oil + Filter"></div>
+      <div class="form-group"><label>Workshop/Mechanic*</label><input id="nm-workshop" placeholder="Workshop name"></div>
+      <div class="form-group"><label>Service Date*</label><input id="nm-date" type="date"></div>
+      <div class="form-group"><label>Next Service Date</label><input id="nm-nextdate" type="date"></div>
+      <div class="form-group"><label>Cost (Rs.)*</label><input id="nm-cost" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Mileage at Service (km)</label><input id="nm-mileage" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Condition After Service</label>
+        <select id="nm-condition"><option value="Good">Good</option><option value="New">New (Replaced)</option><option value="Under Repair">Under Repair</option><option value="Needs Attention">Needs Attention</option></select></div>
+      <div class="form-group form-full"><label>Service Description</label><textarea id="nm-desc" rows="2" placeholder="Describe what was done..."></textarea></div>
+      <div class="form-group form-full"><label>Notes/Comments</label><textarea id="nm-notes" rows="2" placeholder="Parts used, brand, observations..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="saveMaint()">Save Record</button></div>
+  `,'modal-lg');
+}
+
+function saveMaint(){
+  const veh = document.getElementById('nm-veh').value;
+  if(!veh){ alert('Please select a vehicle'); return; }
+  const maint = DB.get('maintenance')||[];
+  const rec = {
+    id:uid(), vehicle:veh, category:document.getElementById('nm-cat').value,
+    part:document.getElementById('nm-part').value, workshop:document.getElementById('nm-workshop').value,
+    date:document.getElementById('nm-date').value, nextDate:document.getElementById('nm-nextdate').value,
+    cost:document.getElementById('nm-cost').value||0, mileage:document.getElementById('nm-mileage').value||0,
+    condition:document.getElementById('nm-condition').value,
+    desc:document.getElementById('nm-desc').value, notes:document.getElementById('nm-notes').value
+  };
+  maint.push(rec);
+  DB.set('maintenance',maint);
+  // Also add to expenses
+  const expenses = DB.get('expenses')||[];
+  expenses.push({id:uid(),vehicle:veh,category:'Maintenance',amount:rec.cost,date:rec.date,desc:rec.part+' — '+rec.workshop});
+  DB.set('expenses',expenses);
+  closeModalDirect(); renderMaintenance();
+}
+
+function openMaintDetail(id){
+  const m = (DB.get('maintenance')||[]).find(x=>x.id===id)||{};
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Maintenance Detail</span><button class="icon-btn" onclick="closeModalDirect()">✕</button></div>
+  <div class="modal-body">
+    <div class="info-row"><span class="lbl">Vehicle</span><span class="val mono" style="color:var(--acc2)">${vehName(m.vehicle)}</span></div>
+    <div class="info-row"><span class="lbl">Category</span><span class="val"><span class="badge badge-transit">${m.category}</span></span></div>
+    <div class="info-row"><span class="lbl">Part</span><span class="val">${m.part}</span></div>
+    <div class="info-row"><span class="lbl">Workshop</span><span class="val">${m.workshop}</span></div>
+    <div class="info-row"><span class="lbl">Date</span><span class="val">${fmtDate(m.date)}</span></div>
+    <div class="info-row"><span class="lbl">Mileage</span><span class="val">${Number(m.mileage||0).toLocaleString()} km</span></div>
+    <div class="info-row"><span class="lbl">Cost</span><span class="val" style="color:var(--amber)">${pkr(m.cost)}</span></div>
+    <div class="info-row"><span class="lbl">Condition</span><span class="val">${m.condition}</span></div>
+    <div class="info-row"><span class="lbl">Next Service</span><span class="val" style="color:var(--acc2)">${fmtDate(m.nextDate)}</span></div>
+    ${m.desc?`<div style="margin-top:1rem"><div class="text-muted text-small">Description</div><div style="margin-top:.35rem;color:var(--t1);font-size:.85rem">${m.desc}</div></div>`:''}
+    ${m.notes?`<div style="margin-top:.75rem"><div class="text-muted text-small">Notes</div><div style="margin-top:.35rem;color:var(--t2);font-size:.82rem;font-style:italic">${m.notes}</div></div>`:''}
+  </div>
+  `,'modal-sm');
+}
+
+function deleteMaint(id){
+  if(!confirm('Delete this maintenance record?')) return;
+  DB.set('maintenance',(DB.get('maintenance')||[]).filter(m=>m.id!==id)); renderMaintenance();
+}
+
+// ========================= REPORTS =========================
+function renderReports(){
+  const vehicles  = DB.get('vehicles')||[];
+  const trips     = DB.get('trips')||[];
+  const maint     = DB.get('maintenance')||[];
+  const expenses  = DB.get('expenses')||[];
+  const drivers   = DB.get('drivers')||[];
+
+  const totalExp  = expenses.reduce((s,e)=>s+Number(e.amount),0);
+  const maintExp  = expenses.filter(e=>e.category==='Maintenance').reduce((s,e)=>s+Number(e.amount),0);
+  const fuelExp   = expenses.filter(e=>e.category==='Fuel').reduce((s,e)=>s+Number(e.amount),0);
+  const delivered = trips.filter(t=>t.status==='delivered').length;
+  const tripRevenue = trips.reduce((s,t)=>s+Number(t.cost||0),0);
+
+  document.getElementById('page').innerHTML = `
+  <div class="section-header">
+    <div class="section-title">Reports & Analytics</div>
+    <button class="btn btn-primary" onclick="exportData()">💾 Export All Data</button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="report-kpi-grid page-section">
+    <div class="report-kpi"><div class="k-val" style="color:var(--green)">${delivered}</div><div class="k-lbl">Deliveries Completed</div></div>
+    <div class="report-kpi"><div class="k-val" style="color:var(--acc2)">${trips.length}</div><div class="k-lbl">Total Trips</div></div>
+    <div class="report-kpi"><div class="k-val" style="color:var(--amber);font-size:1.2rem">${pkr(totalExp)}</div><div class="k-lbl">Total Expenses</div></div>
+    <div class="report-kpi"><div class="k-val" style="color:var(--purple);font-size:1.2rem">${pkr(tripRevenue)}</div><div class="k-lbl">Trip Revenue</div></div>
+    <div class="report-kpi"><div class="k-val" style="color:var(--red);font-size:1.2rem">${pkr(maintExp)}</div><div class="k-lbl">Maintenance Costs</div></div>
+    <div class="report-kpi"><div class="k-val" style="color:var(--acc)">${maint.length}</div><div class="k-lbl">Maintenance Records</div></div>
+  </div>
+
+  <div class="grid-2 page-section">
+    <!-- Expense by Category -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Expenses by Category</span></div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="rpt-cat-chart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Expenses by Vehicle -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Top Expenses by Vehicle</span></div>
+      <div class="card-body" id="rpt-veh-exp">
+        ${vehicles.map(v=>{
+          const vExp = expenses.filter(e=>e.vehicle===v.id).reduce((s,e)=>s+Number(e.amount),0);
+          const pct = totalExp>0?Math.round(vExp/totalExp*100):0;
+          return `<div class="expense-bar">
+            <span class="expense-bar-label">${v.reg}</span>
+            <div class="expense-bar-track"><div class="expense-bar-fill" style="width:${pct}%"></div></div>
+            <span class="expense-bar-val">${pkr(vExp)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 page-section">
+    <!-- Trip Status Breakdown -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Trip Status Breakdown</span></div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="rpt-trip-status"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Maintenance by Category -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Maintenance by Type</span></div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="rpt-maint-cat"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Records Table -->
+  <div class="card page-section">
+    <div class="card-header">
+      <span class="card-title">Maintenance Report</span>
+      <div style="display:flex;gap:.5rem">
+        <select id="rpt-veh-filter" onchange="filterRptMaint()" style="font-size:.78rem;width:auto">
+          <option value="">All Vehicles</option>
+          ${vehicles.map(v=>`<option value="${v.id}">${v.reg}</option>`).join('')}
+        </select>
+        <select id="rpt-cat-filter" onchange="filterRptMaint()" style="font-size:.78rem;width:auto">
+          <option value="">All Categories</option>
+          <option>Engine</option><option>Tyres</option><option>Brakes</option><option>Battery</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Vehicle</th><th>Category</th><th>Part</th><th>Date</th><th>Workshop</th><th>Cost</th><th>Condition</th></tr></thead>
+      <tbody id="rpt-maint-tbody">${maint.map(m=>`<tr>
+        <td class="mono" style="color:var(--acc2);font-size:.75rem">${vehName(m.vehicle)}</td>
+        <td><span class="badge badge-transit">${m.category}</span></td>
+        <td style="color:var(--t1)">${m.part}</td>
+        <td style="font-size:.75rem">${fmtDate(m.date)}</td>
+        <td style="font-size:.78rem;color:var(--t2)">${m.workshop}</td>
+        <td class="mono" style="color:var(--amber);font-size:.78rem">${pkr(m.cost)}</td>
+        <td><span class="badge ${m.condition==='New'||m.condition==='Good'?'badge-active':m.condition==='Under Repair'?'badge-maint':'badge-idle'}">${m.condition}</span></td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    const catCtx = document.getElementById('rpt-cat-chart');
+    if(catCtx){
+      const cats={};
+      expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+Number(e.amount);});
+      new Chart(catCtx,{type:'doughnut',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:['#1a7fff','#ffaa00','#00d48a','#a855f7','#ff3553'],borderColor:'transparent'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+    const tripCtx = document.getElementById('rpt-trip-status');
+    if(tripCtx){
+      const st={};
+      trips.forEach(t=>{st[t.status]=(st[t.status]||0)+1;});
+      new Chart(tripCtx,{type:'pie',data:{labels:Object.keys(st),datasets:[{data:Object.values(st),backgroundColor:['#1a7fff','#00d48a','#ffaa00','#ff3553','#a855f7'],borderColor:'transparent'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+    const mCtx = document.getElementById('rpt-maint-cat');
+    if(mCtx){
+      const cats={};
+      maint.forEach(m=>{cats[m.category]=(cats[m.category]||0)+Number(m.cost);});
+      new Chart(mCtx,{type:'bar',data:{labels:Object.keys(cats),datasets:[{label:'Cost (Rs.)',data:Object.values(cats),backgroundColor:'rgba(255,170,0,0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}},y:{ticks:{color:'#3d5a80'},grid:{color:'rgba(26,127,255,0.05)'}}},plugins:{legend:{labels:{color:'#7a9bc8',font:{size:11}}}}}});
+    }
+  },100);
+}
+
+function filterRptMaint(){
+  let list = DB.get('maintenance')||[];
+  const vf = document.getElementById('rpt-veh-filter').value;
+  const cf = document.getElementById('rpt-cat-filter').value;
+  if(vf) list=list.filter(m=>m.vehicle===vf);
+  if(cf) list=list.filter(m=>m.category===cf);
+  document.getElementById('rpt-maint-tbody').innerHTML = list.map(m=>`<tr>
+    <td class="mono" style="color:var(--acc2);font-size:.75rem">${vehName(m.vehicle)}</td>
+    <td><span class="badge badge-transit">${m.category}</span></td>
+    <td style="color:var(--t1)">${m.part}</td>
+    <td style="font-size:.75rem">${fmtDate(m.date)}</td>
+    <td style="font-size:.78rem;color:var(--t2)">${m.workshop}</td>
+    <td class="mono" style="color:var(--amber);font-size:.78rem">${pkr(m.cost)}</td>
+    <td>${m.condition}</td>
+  </tr>`).join('');
+}
+
+// ========================= CONTACT =========================
+function renderContact(){
+  document.getElementById('page').innerHTML = `
+  <div class="section-header"><div class="section-title">Company Contact</div></div>
+  <div class="contact-grid">
+    <div>
+      <div class="card page-section">
+        <div class="card-header"><span class="card-title">Company Information</span></div>
+        <div class="card-body">
+          <div class="info-row"><span class="lbl">Company Name</span><span class="val">AMIR AND BILAL CO.</span></div>
+          <div class="info-row"><span class="lbl">Business Type</span><span class="val">Trucking & Logistics</span></div>
+          <div class="info-row"><span class="lbl">Location</span><span class="val">Lahore, Punjab, Pakistan</span></div>
+          <div class="info-row"><span class="lbl">Routes</span><span class="val">Lahore ↔ Karachi</span></div>
+          <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.6rem">
+            <button class="btn wa-btn" onclick="window.open('https://wa.me/923001234567','_blank')">
+              💬 WhatsApp Us
+            </button>
+            <button class="btn btn-primary" onclick="document.getElementById('contact-form').scrollIntoView({behavior:'smooth'})">
+              ✉ Send Message
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Location</span></div>
+        <div class="card-body" style="padding:0">
+          <div class="map-placeholder">
+            <span style="font-size:2rem">🗺</span>
+            <span>Lahore, Punjab, Pakistan</span>
+            <button class="btn btn-sm btn-outline" onclick="window.open('https://maps.google.com/?q=Lahore+Pakistan','_blank')">Open in Google Maps</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="contact-form">
+        <div class="card-header"><span class="card-title">Send a Message</span></div>
+        <div class="card-body">
+          <div class="form-group"><label>Your Name</label><input id="cf-name" placeholder="Full name"></div>
+          <div class="form-group"><label>Email</label><input id="cf-email" type="email" placeholder="email@example.com"></div>
+          <div class="form-group"><label>Phone</label><input id="cf-phone" placeholder="03XX-XXXXXXX"></div>
+          <div class="form-group"><label>Subject</label>
+            <select id="cf-sub"><option>General Inquiry</option><option>Fleet Services</option><option>Maintenance</option><option>Partnership</option><option>Other</option></select></div>
+          <div class="form-group"><label>Message</label><textarea id="cf-msg" rows="4" placeholder="Type your message here..."></textarea></div>
+          <button class="btn btn-primary btn-full" onclick="sendContactMsg()">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function sendContactMsg(){
+  const n=document.getElementById('cf-name').value;
+  const m=document.getElementById('cf-msg').value;
+  if(!n||!m){ alert('Please fill in name and message.'); return; }
+  alert('Message saved! (In a live deployment, this would send an email or WhatsApp notification.)');
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-email').value='';
+  document.getElementById('cf-msg').value='';
+}
+
+// ========================= SETTINGS =========================
+function renderSettings(){
+  document.getElementById('page').innerHTML = `
+  <div class="section-header"><div class="section-title">System Settings</div></div>
+  <div class="grid-2">
+    <div>
+      <div class="card page-section">
+        <div class="card-header"><span class="card-title">Company Settings</span></div>
+        <div class="card-body">
+          <div class="form-group"><label>Company Name</label><input value="AMIR AND BILAL CO."></div>
+          <div class="form-group"><label>Admin Email</label><input value="admin@amirbilaico.com"></div>
+          <div class="form-group"><label>Phone</label><input value="+92 300 1234567"></div>
+          <div class="form-group"><label>Address</label><input value="Lahore, Punjab, Pakistan"></div>
+          <div class="form-group"><label>Currency</label><select><option>PKR (Rs.)</option><option>USD ($)</option></select></div>
+          <button class="btn btn-primary" onclick="alert('Settings saved!')">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Change Password</span></div>
+        <div class="card-body">
+          <div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••"></div>
+          <div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••"></div>
+          <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="••••••••"></div>
+          <button class="btn btn-primary" onclick="alert('Password updated!')">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card page-section">
+        <div class="card-header"><span class="card-title">Notifications</span></div>
+        <div class="card-body">
+          ${[
+            ['Insurance expiry alerts','30 days before expiry'],
+            ['Maintenance due alerts','7 days before due date'],
+            ['Trip delay notifications','When status changes to delayed'],
+            ['License expiry alerts','60 days before expiry'],
+            ['Tyre replacement due','Based on mileage tracking']
+          ].map(([label,desc])=>`<div class="settings-row">
+            <div><div class="settings-label">${label}</div><div class="settings-desc">${desc}</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Data Management</span></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <button class="btn btn-primary" onclick="exportData()">💾 Export All Data (JSON Backup)</button>
+            <button class="btn btn-outline" onclick="importData()">📂 Import Data from Backup</button>
+            <button class="btn btn-danger" onclick="resetData()">⚠ Reset All Data (Caution!)</button>
+            <div class="alert alert-info" style="font-size:.75rem">Your data is stored locally in your browser. Export regularly to create backups.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function importData(){
+  const input = document.createElement('input');
+  input.type='file'; input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0];
+    const reader=new FileReader();
+    reader.onload=r=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(data.vehicles) DB.set('vehicles',data.vehicles);
+        if(data.drivers)  DB.set('drivers',data.drivers);
+        if(data.trips)    DB.set('trips',data.trips);
+        if(data.maintenance) DB.set('maintenance',data.maintenance);
+        if(data.expenses) DB.set('expenses',data.expenses);
+        alert('Data imported successfully!'); renderPage(currentPage);
+      }catch(err){ alert('Invalid backup file. Please use a valid JSON backup.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function resetData(){
+  if(confirm('This will DELETE ALL DATA permanently. Are you absolutely sure?')){
+    if(confirm('FINAL WARNING: All vehicles, trips, maintenance records will be lost. Continue?')){
+      ['vehicles','drivers','trips','maintenance','expenses','notifs'].forEach(k=>localStorage.removeItem('abfleet_'+k));
+      DB.init(); renderPage(currentPage); alert('Data reset to defaults.');
+    }
+  }
+}
+
+// ========================= INIT =========================
+// Auto-login if remembered
+window.addEventListener('load',()=>{
+  const rem = localStorage.getItem('abfleet_remember');
+  if(rem==='1'){
+    loggedIn=true;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    DB.init();
+    renderPage('dashboard');
+    setupNav();
+    checkMobile();
+  }
+});
+document.querySelector('.chk-label input').addEventListener('change',function(){ localStorage.setItem('abfleet_remember',this.checked?'1':'0'); });
+</script>
+</body>
+</html>
